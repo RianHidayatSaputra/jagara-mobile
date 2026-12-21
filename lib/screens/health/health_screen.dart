@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../services/air_quality_index.dart';
 import '../../services/api_client.dart';
+import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/facility_list_card.dart';
@@ -50,8 +52,21 @@ class _HealthScreenState extends State<HealthScreen>
       airError = null;
     });
     try {
+      try {
+        await LocationService.instance.updateServer();
+      } on LocationServiceException {
+        // Air quality can still use the last saved location.
+      }
       final result = await _api.get('/air-quality');
-      if (mounted) setState(() => air = ApiClient.dataOf(result));
+      final data = ApiClient.dataOf(result);
+      if (data != null && data['european_aqi'] == null) {
+        final lat = double.tryParse('${data['latitude']}');
+        final lon = double.tryParse('${data['longitude']}');
+        if (lat != null && lon != null) {
+          data['european_aqi'] = await fetchEuropeanAqi(lat, lon);
+        }
+      }
+      if (mounted) setState(() => air = data);
     } on ApiException catch (e) {
       if (mounted) setState(() => airError = e.message);
     } finally {
@@ -407,7 +422,7 @@ class _AirQualityCard extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.only(left: 7, bottom: 5),
                 child: Text(
-                  'AQI',
+                  'AQI AS',
                   style: TextStyle(
                     color: Colors.black45,
                     fontWeight: FontWeight.w700,
@@ -436,6 +451,18 @@ class _AirQualityCard extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            'Lokasi ${formatCoordinate(data['latitude'])}, ${formatCoordinate(data['longitude'])}',
+            style: const TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+          if (data['european_aqi'] != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Indeks Eropa ${data['european_aqi']} · skala yang dekat dengan AccuWeather',
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
+            ),
+          ],
           const SizedBox(height: 17),
           Row(
             children: [

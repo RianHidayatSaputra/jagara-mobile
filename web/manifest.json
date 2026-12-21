@@ -3,9 +3,9 @@
     "short_name": "jagara",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7FAF8",
+    "theme_color": "#075B46",
+    "description": "Jaga Kesehatan dan Kebugaran Raga",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

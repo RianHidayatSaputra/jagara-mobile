@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../services/notification_service.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
@@ -56,6 +59,10 @@ class _MonitorScreenState extends State<MonitorScreen>
         enabled = loadedSettings?['enabled'] == true;
         pending = ApiClient.dataOf(result[1]);
       });
+      final checkIn = pending;
+      if (checkIn != null) {
+        unawaited(NotificationService.instance.remindCheckIn(checkIn));
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } finally {
@@ -123,106 +130,119 @@ class _MonitorScreenState extends State<MonitorScreen>
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    color: AppColors.forest,
-    onRefresh: _load,
-    child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
-      children: [
-        const Text(
-          'Pantau kondisi',
-          style: TextStyle(
-            color: AppColors.ink,
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -.5,
-          ),
-        ),
-        const SizedBox(height: 5),
-        const Text(
-          'Check-in sederhana untuk menjaga kabar Anda tetap terhubung.',
-          style: TextStyle(color: Colors.black54, height: 1.35),
-        ),
-        const SizedBox(height: 18),
-        _buildHero(),
-        const SizedBox(height: 16),
-        _buildSettingCard(),
-        const SizedBox(height: 21),
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Check-in hari ini',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Muat ulang',
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              color: AppColors.forest,
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, .06),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
-          ),
-          child: _buildCheckInContent(),
-        ),
-        if (settings != null) ...[
-          const SizedBox(height: 18),
-          _SectionLabel(
-            icon: Icons.tune_rounded,
-            title: 'Jadwal dan pengaturan',
-          ),
-          const SizedBox(height: 8),
-          ApiDataCard(
-            data: settings!,
-            title: 'Dari server JAGARA',
-            excluded: const {'enabled'},
-          ),
-        ],
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF0F3FA),
-            borderRadius: BorderRadius.circular(17),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final pushed = ModalRoute.of(context)?.canPop ?? false;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: pushed ? AppBar(title: const Text('Pantau kondisi')) : null,
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          color: AppColors.forest,
+          onRefresh: _load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
             children: [
-              Icon(Icons.info_outline_rounded, color: Color(0xFF6673A7)),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Tidak menjawab bukan bukti terjadi kecelakaan. Pengingat dan eskalasi mengikuti jadwal server.',
-                  style: TextStyle(
-                    color: Color(0xFF505A7C),
-                    fontSize: 12,
-                    height: 1.4,
+              const Text(
+                'Pantau kondisi',
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -.5,
+                ),
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                'Check-in sederhana untuk menjaga kabar Anda tetap terhubung.',
+                style: TextStyle(color: Colors.black54, height: 1.35),
+              ),
+              const SizedBox(height: 18),
+              _buildHero(),
+              const SizedBox(height: 16),
+              _buildSettingCard(),
+              const SizedBox(height: 21),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Check-in hari ini',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
+                  IconButton(
+                    tooltip: 'Muat ulang',
+                    onPressed: _load,
+                    icon: const Icon(Icons.refresh_rounded),
+                    color: AppColors.forest,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, .06),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: _buildCheckInContent(),
+              ),
+              if (settings != null) ...[
+                const SizedBox(height: 18),
+                _SectionLabel(
+                  icon: Icons.tune_rounded,
+                  title: 'Jadwal dan pengaturan',
+                ),
+                const SizedBox(height: 8),
+                ApiDataCard(
+                  data: settings!,
+                  title: 'Dari server JAGARA',
+                  excluded: const {'enabled'},
+                ),
+              ],
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F3FA),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: Color(0xFF6673A7)),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Tidak menjawab bukan bukti terjadi kecelakaan. Pengingat dan eskalasi mengikuti jadwal server.',
+                        style: TextStyle(
+                          color: Color(0xFF505A7C),
+                          fontSize: 12,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _buildHero() => Container(
     padding: const EdgeInsets.all(19),

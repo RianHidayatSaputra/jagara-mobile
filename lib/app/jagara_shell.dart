@@ -46,6 +46,7 @@ class _JagaraShellState extends State<JagaraShell> with WidgetsBindingObserver {
     });
     final initial = NotificationService.instance.takeInitialNotification();
     if (initial != null) _openNotificationDestination(initial);
+    unawaited(NotificationService.instance.registerDevice());
   }
 
   @override

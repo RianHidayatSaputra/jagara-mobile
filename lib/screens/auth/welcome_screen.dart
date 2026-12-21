@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
-import '../community/community_join_screen.dart';
+import '../../widgets/brand_mark.dart';
 import 'auth_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -11,66 +11,42 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Spacer(),
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.forest,
-                borderRadius: BorderRadius.circular(21),
-              ),
-              child: const Icon(
-                Icons.health_and_safety_rounded,
-                color: Colors.white,
-                size: 35,
-              ),
-            ),
+            const Center(child: BrandMark(size: 88)),
             const SizedBox(height: 20),
             const Text(
               'JAGARA',
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 32,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w900,
+                fontSize: 30,
+                letterSpacing: 1.6,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Jaga Kesehatan dan Kebugaran Raga',
-              style: TextStyle(color: Colors.black54),
+              'Jaga raga. Jaga warga.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 15,
+                height: 1.4,
+              ),
             ),
             if (message != null)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   message!,
-                  style: const TextStyle(color: Color(0xFFB5222C)),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.danger, height: 1.4),
                 ),
               ),
-            const SizedBox(height: 24),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF064B3C), Color(0xFF16A875)],
-                ),
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: const Text(
-                'Jaga raga.\nJaga warga.\nSiap saat darurat.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 27,
-                  height: 1.25,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
             const Spacer(),
             FilledButton(
               onPressed: () =>
@@ -86,12 +62,7 @@ class WelcomeScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
-              child: const Text('Daftar mandiri'),
-            ),
-            TextButton.icon(
-              onPressed: () => _open(context, const CommunityJoinScreen()),
-              icon: const Icon(Icons.groups_rounded),
-              label: const Text('Daftar atau gabung komunitas'),
+              child: const Text('Daftar'),
             ),
           ],
         ),

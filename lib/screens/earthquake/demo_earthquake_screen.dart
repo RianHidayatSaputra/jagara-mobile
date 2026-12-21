@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../services/location_service.dart';
+import '../../services/notification_service.dart';
 import '../../utils/notice.dart';
 import '../../widgets/api_data_card.dart';
 import '../safety/safety_confirmation_screen.dart';
@@ -35,6 +37,7 @@ class _DemoEarthquakeScreenState extends State<DemoEarthquakeScreen> {
   Future<void> _trigger() async {
     setState(() => sending = true);
     try {
+      await LocationService.instance.updateServer();
       final response = await ApiClient().post('/demo/earthquakes', {
         'mode': mode,
       }, authenticated: true);
@@ -42,9 +45,23 @@ class _DemoEarthquakeScreenState extends State<DemoEarthquakeScreen> {
       if (mounted) {
         showNotice(context, 'Simulasi gempa dibuat khusus untuk akun ini.');
       }
-      final event = data['earthquake'] is Map<String, dynamic>
-          ? data['earthquake'] as Map<String, dynamic>
+      final rawEvent = data['earthquake'];
+      final event = rawEvent is Map
+          ? Map<String, dynamic>.from(rawEvent)
           : data;
+      if (event['id'] != null || event['earthquake_event_id'] != null) {
+        await NotificationService.instance.showEarthquakeAlert(
+          data: {
+            ...event,
+            'type': 'earthquake_alert',
+            'earthquake_event_id':
+                '${event['earthquake_event_id'] ?? event['id']}',
+          },
+          title: 'Peringatan gempa demo',
+          body:
+              '${event['region'] ?? 'Simulasi dekat lokasi Anda'} • M${event['magnitude'] ?? '-'}',
+        );
+      }
       if (mounted &&
           (event['id'] != null || event['earthquake_event_id'] != null)) {
         await Navigator.push(
@@ -54,6 +71,8 @@ class _DemoEarthquakeScreenState extends State<DemoEarthquakeScreen> {
           ),
         );
       }
+    } on LocationServiceException catch (e) {
+      if (mounted) showNotice(context, e.message);
     } on ApiException catch (e) {
       if (mounted) showNotice(context, e.message);
     } finally {
@@ -100,7 +119,7 @@ class _DemoEarthquakeScreenState extends State<DemoEarthquakeScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Simulasi hanya untuk akun ini dan bukan alert BMKG sungguhan.',
+                  'Simulasi hanya untuk akun ini dan bukan alert BMKG sungguhan. Pusat gempa demo digeser sekitar 15 km dari lokasi HP, jadi koordinatnya tidak sama dengan titik Anda berdiri.',
                   style: TextStyle(color: Colors.black54, fontSize: 12),
                 ),
               ] else

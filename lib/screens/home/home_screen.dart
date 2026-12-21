@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
+import '../../services/air_quality_index.dart';
 import '../../services/location_service.dart';
+import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/earthquake_area.dart';
+import '../../widgets/brand_mark.dart';
 import '../activity/activity_screen.dart';
 import '../account/emergency_contacts_screen.dart';
 import '../community/community_screen.dart';
@@ -96,6 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       loading = false;
     });
+    final checkIn = pending;
+    if (checkIn != null) {
+      unawaited(NotificationService.instance.remindCheckIn(checkIn));
+    }
   }
 
   @override
@@ -139,7 +149,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.air_rounded,
                 label: 'Kualitas udara',
                 value: air?['aqi_us']?.toString() ?? '—',
-                detail: air?['category']?.toString() ?? 'Menunggu lokasi',
+                detail: air == null
+                    ? 'Menunggu lokasi'
+                    : 'AQI AS · ${air!['category'] ?? 'Sedang'}',
                 tint: const Color(0xFFE8F7EE),
                 accent: AppColors.forest,
                 onTap: _showHealth,
@@ -183,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
             event: earthquake!,
             onTap: () => _open(EarthquakeDetailScreen(event: earthquake!)),
           ),
-        if (earthquake != null)
+        if (isEarthquakeInUserArea(earthquake, location))
           Padding(
             padding: const EdgeInsets.only(top: 9),
             child: OutlinedButton.icon(
@@ -259,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Lokasi terakhir tersimpan • ${location!['recorded_at'] ?? location!['created_at'] ?? ''}',
+                  'Lokasi ${formatCoordinate(location!['latitude'])}, ${formatCoordinate(location!['longitude'])} • ${location!['recorded_at'] ?? location!['created_at'] ?? ''}',
                   style: const TextStyle(color: Colors.black54, fontSize: 11),
                 ),
               ),
@@ -280,30 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHeader() => Row(
     children: [
-      Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF075B46), Color(0xFF24A878)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(17),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x26075B46),
-              blurRadius: 14,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.health_and_safety_rounded,
-          color: Colors.white,
-          size: 25,
-        ),
-      ),
+      const BrandMark(size: 48),
       const SizedBox(width: 12),
       const Expanded(
         child: Column(

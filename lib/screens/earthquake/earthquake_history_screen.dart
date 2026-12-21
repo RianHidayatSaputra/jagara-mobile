@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
-import 'demo_earthquake_screen.dart';
 import 'earthquake_detail_screen.dart';
 
 class EarthquakeHistoryScreen extends StatefulWidget {
@@ -75,14 +74,6 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh_rounded),
         ),
-        IconButton(
-          tooltip: 'Mode demo',
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DemoEarthquakeScreen()),
-          ),
-          icon: const Icon(Icons.science_outlined),
-        ),
       ],
     ),
     body: RefreshIndicator(
@@ -141,7 +132,10 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .17),
                   borderRadius: BorderRadius.circular(20),
@@ -182,10 +176,8 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
           tween: Tween(begin: .78, end: 1),
           duration: const Duration(milliseconds: 650),
           curve: Curves.easeOutBack,
-          builder: (context, scale, child) => Transform.scale(
-            scale: scale,
-            child: child,
-          ),
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
           child: Container(
             width: 68,
             height: 68,
@@ -218,7 +210,10 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
               dimension: 25,
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
-          : const Text('Memuat data gempa…', style: TextStyle(color: Colors.black54)),
+          : const Text(
+              'Memuat data gempa…',
+              style: TextStyle(color: Colors.black54),
+            ),
     ),
   );
 
@@ -270,9 +265,7 @@ class _AnimatedEventCard extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(
-        milliseconds: 360 + (index.clamp(0, 5).toInt() * 65),
-      ),
+      duration: Duration(milliseconds: 360 + (index.clamp(0, 5).toInt() * 65)),
       curve: Curves.easeOutCubic,
       builder: (context, progress, child) => Opacity(
         opacity: progress,

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../screens/auth/splash_screen.dart';
 import '../screens/auth/welcome_screen.dart';
 import '../screens/auth/auth_screen.dart';
 import '../services/api_client.dart';
+import '../theme/app_colors.dart';
+import '../widgets/brand_mark.dart';
 import 'jagara_shell.dart';
 
 class SessionGate extends StatefulWidget {
@@ -17,6 +20,17 @@ class _SessionGateState extends State<SessionGate> {
   String? startupMessage;
 
   Future<bool> _checkSession() async {
+    final started = DateTime.now();
+    final signedIn = await _resolveSession();
+    final elapsed = DateTime.now().difference(started);
+    const minimum = Duration(milliseconds: 900);
+    if (elapsed < minimum) {
+      await Future<void>.delayed(minimum - elapsed);
+    }
+    return signedIn;
+  }
+
+  Future<bool> _resolveSession() async {
     if (!await _api.hasToken()) return false;
     try {
       await _api.get('/auth/me');
@@ -38,20 +52,33 @@ class _SessionGateState extends State<SessionGate> {
     future: _session,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return const SplashScreen();
       }
       if (snapshot.hasError) {
         return Scaffold(
           body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Tidak dapat memeriksa sesi.'),
-                TextButton(
-                  onPressed: () => setState(() => _session = _checkSession()),
-                  child: const Text('Coba lagi'),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandMark(size: 72),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Tidak dapat memeriksa sesi.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => setState(() => _session = _checkSession()),
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
             ),
           ),
         );

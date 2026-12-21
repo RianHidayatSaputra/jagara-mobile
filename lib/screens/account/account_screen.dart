@@ -7,6 +7,7 @@ import '../../widgets/page_scaffold.dart';
 import '../activity/activity_screen.dart';
 import '../auth/welcome_screen.dart';
 import '../community/community_screen.dart';
+import '../earthquake/demo_earthquake_screen.dart';
 import 'emergency_contacts_screen.dart';
 import 'password_screen.dart';
 
@@ -168,6 +169,16 @@ class _AccountScreenState extends State<AccountScreen>
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const PasswordScreen()),
+          ),
+        ),
+        _AccountMenuTile(
+          icon: Icons.science_outlined,
+          title: 'Demo gempa',
+          subtitle: 'Uji alert dan konfirmasi kondisi',
+          color: const Color(0xFF3D7A68),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DemoEarthquakeScreen()),
           ),
         ),
         const SizedBox(height: 15),

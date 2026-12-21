@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../services/api_client.dart';
+import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
+import '../../widgets/app_text_field.dart';
+import '../../widgets/brand_mark.dart';
 import '../auth/auth_screen.dart';
 
 class CommunityJoinScreen extends StatefulWidget {
@@ -34,75 +38,156 @@ class _CommunityJoinScreenState extends State<CommunityJoinScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Gabung komunitas')),
+    appBar: AppBar(),
     body: ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: BrandMark(size: 44),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'Gabung komunitas',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 8),
         const Text(
           'Masukkan kode undangan dan NIK untuk memeriksa komunitas.',
-          style: TextStyle(color: Colors.black54),
+          style: TextStyle(color: AppColors.muted, fontSize: 14, height: 1.45),
         ),
-        const SizedBox(height: 16),
-        _field(_code, 'Kode komunitas'),
-        const SizedBox(height: 10),
-        _field(_nik, 'NIK 16 digit', type: TextInputType.number, maxLength: 16),
+        const SizedBox(height: 28),
+        AppTextField(
+          controller: _code,
+          label: 'Kode komunitas',
+          icon: Icons.vpn_key_outlined,
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 12),
+        AppTextField(
+          controller: _nik,
+          label: 'NIK 16 digit',
+          icon: Icons.badge_outlined,
+          keyboardType: TextInputType.number,
+          maxLength: 16,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          textInputAction: TextInputAction.done,
+        ),
+        const SizedBox(height: 18),
         FilledButton(
           onPressed: _checking ? null : _previewJoin,
-          child: const Text('Periksa kode'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          child: _checking && !_previewed
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Periksa kode'),
         ),
         if (_previewed) ...[
-          const SizedBox(height: 14),
-          Card(
-            color: Colors.white,
-            child: ListTile(
-              leading: const Icon(Icons.groups_rounded),
-              title: Text(
-                (_preview['community_name'] ??
-                        _preview['name'] ??
-                        'Komunitas ditemukan')
-                    .toString(),
-              ),
-              subtitle: Text(
-                (_preview['nik_listed'] == true)
-                    ? 'NIK tercatat di roster komunitas.'
-                    : 'NIK belum tercatat; pengajuan perlu persetujuan pengelola.',
-              ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.groups_outlined, color: AppColors.forest),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (_preview['community_name'] ??
+                                _preview['name'] ??
+                                'Komunitas ditemukan')
+                            .toString(),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        (_preview['nik_listed'] == true)
+                            ? 'NIK tercatat di roster komunitas.'
+                            : 'NIK belum tercatat; pengajuan perlu persetujuan pengelola.',
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 14),
-          _field(_name, 'Nama lengkap'),
-          const SizedBox(height: 10),
-          _field(_phone, 'Nomor HP', type: TextInputType.phone),
-          const SizedBox(height: 10),
-          _field(_password, 'Password', obscure: true),
-          const SizedBox(height: 10),
-          _field(_confirm, 'Ulangi password', obscure: true),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _name,
+            label: 'Nama lengkap',
+            icon: Icons.person_outline,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _phone,
+            label: 'Nomor HP',
+            icon: Icons.phone_outlined,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _password,
+            label: 'Password',
+            icon: Icons.lock_outline,
+            obscure: true,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _confirm,
+            label: 'Ulangi password',
+            icon: Icons.lock_outline,
+            obscure: true,
+            textInputAction: TextInputAction.done,
+          ),
+          const SizedBox(height: 18),
           FilledButton(
             onPressed: _checking ? null : _register,
-            child: const Text('Daftar melalui komunitas'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            child: _checking
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Daftar melalui komunitas'),
           ),
         ],
       ],
-    ),
-  );
-
-  Widget _field(
-    TextEditingController controller,
-    String label, {
-    TextInputType? type,
-    bool obscure = false,
-    int? maxLength,
-  }) => TextField(
-    controller: controller,
-    keyboardType: type,
-    obscureText: obscure,
-    maxLength: maxLength,
-    decoration: InputDecoration(
-      labelText: label,
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
 

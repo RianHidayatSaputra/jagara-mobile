@@ -3,7 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../services/api_client.dart';
+import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/earthquake_area.dart';
 import '../safety/safety_confirmation_screen.dart';
 
 class EarthquakeDetailScreen extends StatefulWidget {
@@ -11,12 +13,12 @@ class EarthquakeDetailScreen extends StatefulWidget {
   final Map<String, dynamic> event;
 
   @override
-  State<EarthquakeDetailScreen> createState() =>
-      _EarthquakeDetailScreenState();
+  State<EarthquakeDetailScreen> createState() => _EarthquakeDetailScreenState();
 }
 
 class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
   late Map<String, dynamic> _event = widget.event;
+  Map<String, dynamic>? _location;
   String? _error;
   bool _loading = true;
 
@@ -28,21 +30,24 @@ class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
 
   Future<void> _load() async {
     final id = widget.event['id'];
-    if (id == null) {
-      if (mounted) setState(() => _loading = false);
-      return;
+    if (id != null) {
+      try {
+        final response = await ApiClient().get('/earthquakes/$id');
+        if (!mounted) return;
+        setState(() => _event = ApiClient.dataOf(response) ?? widget.event);
+      } on ApiException catch (e) {
+        if (mounted) setState(() => _error = e.message);
+      } catch (_) {
+        if (mounted) setState(() => _error = 'Detail gempa gagal dimuat.');
+      }
     }
     try {
-      final response = await ApiClient().get('/earthquakes/$id');
-      if (!mounted) return;
-      setState(() => _event = ApiClient.dataOf(response) ?? widget.event);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Detail gempa gagal dimuat.');
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      final location = await LocationService.instance.latest();
+      if (mounted) setState(() => _location = location);
+    } on ApiException {
+      // Confirmation stays hidden when the saved location cannot be loaded.
     }
+    if (mounted) setState(() => _loading = false);
   }
 
   @override
@@ -163,35 +168,41 @@ class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(18, 10, 18, 14),
-        child: FilledButton.icon(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SafetyConfirmationScreen(event: _event),
-            ),
-          ),
-          icon: const Icon(Icons.shield_rounded),
-          label: const Text('Konfirmasi AMAN / BUTUH BANTUAN'),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.forest,
-            minimumSize: const Size.fromHeight(53),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(17),
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: isEarthquakeInUserArea(_event, _location)
+          ? SafeArea(
+              minimum: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+              child: FilledButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SafetyConfirmationScreen(event: _event),
+                  ),
+                ),
+                icon: const Icon(Icons.shield_rounded),
+                label: const Text('Konfirmasi AMAN / BUTUH BANTUAN'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.forest,
+                  minimumSize: const Size.fromHeight(53),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
   static LatLng? _coordinates(Map<String, dynamic> event) {
     final latitude = _number(event['latitude'] ?? event['lat']);
-    final longitude =
-        _number(event['longitude'] ?? event['lng'] ?? event['lon']);
+    final longitude = _number(
+      event['longitude'] ?? event['lng'] ?? event['lon'],
+    );
     if (latitude == null || longitude == null) return null;
-    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    if (latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
       return null;
     }
     return LatLng(latitude, longitude);
@@ -240,7 +251,10 @@ class _EarthquakeHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .18),
                   borderRadius: BorderRadius.circular(20),
@@ -287,10 +301,8 @@ class _EarthquakeHero extends StatelessWidget {
           tween: Tween(begin: .7, end: 1),
           duration: const Duration(milliseconds: 650),
           curve: Curves.easeOutBack,
-          builder: (context, scale, child) => Transform.scale(
-            scale: scale,
-            child: child,
-          ),
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
           child: Container(
             width: 76,
             height: 76,
@@ -381,7 +393,10 @@ class _SectionHeading extends StatelessWidget {
     children: [
       Icon(icon, color: AppColors.forest, size: 19),
       const SizedBox(width: 7),
-      Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+      Text(
+        title,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+      ),
     ],
   );
 }
@@ -450,7 +465,9 @@ class _EarthquakeMap extends StatelessWidget {
               ),
               RichAttributionWidget(
                 alignment: AttributionAlignment.bottomRight,
-                attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                attributions: [
+                  TextSourceAttribution('© OpenStreetMap contributors'),
+                ],
               ),
             ],
           ),
@@ -602,7 +619,11 @@ class _InlineMessage extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.info_outline_rounded, color: Color(0xFFC76943), size: 19),
+        const Icon(
+          Icons.info_outline_rounded,
+          color: Color(0xFFC76943),
+          size: 19,
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../app/jagara_shell.dart';
 import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../services/notification_service.dart';
+import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
-import '../../app/jagara_shell.dart';
+import '../../widgets/app_text_field.dart';
+import '../../widgets/brand_mark.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.register});
@@ -32,61 +36,127 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.register ? 'Daftar JAGARA' : 'Masuk JAGARA'),
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(22),
-      children: [
-        const Text(
-          'Jaga raga. Jaga warga.',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 7),
-        const Text(
-          'Gunakan nomor HP. OTP dikirim melalui WhatsApp.',
-          style: TextStyle(color: Colors.black54),
-        ),
-        const SizedBox(height: 24),
-        if (widget.register)
-          _field(_name, 'Nama lengkap', Icons.person_outline),
-        if (widget.register) const SizedBox(height: 12),
-        _field(
-          _phone,
-          'Nomor HP',
-          Icons.phone_outlined,
-          type: TextInputType.phone,
-        ),
-        const SizedBox(height: 12),
-        _field(_password, 'Password', Icons.lock_outline, obscure: true),
-        if (widget.register) ...[
-          const SizedBox(height: 12),
-          _field(
-            _confirmPassword,
-            'Ulangi password',
-            Icons.lock_reset_rounded,
-            obscure: true,
+    appBar: AppBar(),
+    body: AutofillGroup(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+        children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: BrandMark(size: 44),
           ),
-        ],
-        const SizedBox(height: 20),
-        FilledButton(
-          onPressed: _loading ? null : _submit,
-          child: _loading
-              ? const CircularProgressIndicator()
-              : Text(widget.register ? 'Daftar dan verifikasi OTP' : 'Masuk'),
-        ),
-        if (widget.register)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: Text(
-              'Password minimal 8 karakter.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+          const SizedBox(height: 20),
+          Text(
+            widget.register ? 'Buat akun' : 'Masuk',
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+              letterSpacing: -0.4,
             ),
           ),
-      ],
+          const SizedBox(height: 8),
+          Text(
+            widget.register
+                ? 'OTP dikirim lewat WhatsApp.'
+                : 'Masuk dengan nomor HP.',
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontSize: 14,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 28),
+          if (widget.register) ...[
+            AppTextField(
+              controller: _name,
+              label: 'Nama lengkap',
+              icon: Icons.person_outline,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.name],
+            ),
+            const SizedBox(height: 12),
+          ],
+          AppTextField(
+            controller: _phone,
+            label: 'Nomor HP',
+            icon: Icons.phone_outlined,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.telephoneNumber],
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _password,
+            label: 'Password',
+            icon: Icons.lock_outline,
+            obscure: true,
+            textInputAction: widget.register
+                ? TextInputAction.next
+                : TextInputAction.done,
+            autofillHints: [
+              widget.register
+                  ? AutofillHints.newPassword
+                  : AutofillHints.password,
+            ],
+            onSubmitted: widget.register ? null : (_) => _submit(),
+          ),
+          if (widget.register) ...[
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _confirmPassword,
+              label: 'Ulangi password',
+              icon: Icons.lock_outline,
+              obscure: true,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.newPassword],
+              onSubmitted: (_) => _submit(),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Password minimal 8 karakter.',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+            ),
+          ],
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: _loading ? null : _submit,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            child: _loading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(widget.register ? 'Daftar' : 'Masuk'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _loading ? null : _switchMode,
+            child: Text(
+              widget.register
+                  ? 'Sudah punya akun? Masuk'
+                  : 'Belum punya akun? Daftar',
+            ),
+          ),
+        ],
+      ),
     ),
   );
+
+  void _switchMode() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => AuthScreen(register: !widget.register)),
+    );
+  }
 
   Future<void> _submit() async {
     setState(() => _loading = true);
@@ -177,28 +247,6 @@ class _AuthScreenState extends State<AuthScreen> {
       );
     }
   }
-
-  Widget _field(
-    TextEditingController controller,
-    String label,
-    IconData icon, {
-    bool obscure = false,
-    TextInputType? type,
-  }) => TextField(
-    controller: controller,
-    obscureText: obscure,
-    keyboardType: type,
-    decoration: InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: BorderSide.none,
-      ),
-    ),
-  );
 }
 
 class OtpScreen extends StatefulWidget {
@@ -221,36 +269,58 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Verifikasi nomor HP')),
+    appBar: AppBar(),
     body: ListView(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: BrandMark(size: 44),
+        ),
+        const SizedBox(height: 20),
         const Text(
-          'Masukkan kode OTP',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+          'Verifikasi nomor HP',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+            letterSpacing: -0.4,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
-          'Kode 6 digit dikirim melalui WhatsApp ke ${widget.phone}.',
-          style: const TextStyle(color: Colors.black54),
-        ),
-        const SizedBox(height: 24),
-        TextField(
-          controller: _code,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
-          decoration: const InputDecoration(
-            labelText: 'Kode OTP',
-            prefixIcon: Icon(Icons.password_rounded),
-            filled: true,
-            fillColor: Colors.white,
+          'Kode dikirim ke ${widget.phone}.',
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontSize: 14,
+            height: 1.45,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 28),
+        AppTextField(
+          controller: _code,
+          label: 'Kode OTP',
+          icon: Icons.pin_outlined,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          onSubmitted: (_) => _verify(),
+        ),
+        const SizedBox(height: 22),
         FilledButton(
           onPressed: _loading ? null : _verify,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           child: _loading
-              ? const CircularProgressIndicator()
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Colors.white,
+                  ),
+                )
               : const Text('Verifikasi'),
         ),
         TextButton(
