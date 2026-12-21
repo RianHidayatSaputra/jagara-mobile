@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../utils/notice.dart';
 import '../../widgets/api_data_card.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class CommunityRosterScreen extends StatefulWidget {
   const CommunityRosterScreen({super.key, required this.communityId});
@@ -69,33 +70,35 @@ class _CommunityRosterScreenState extends State<CommunityRosterScreen> {
       title: const Text('Roster NIK'),
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
     ),
-    body: ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        FilledButton.icon(
-          onPressed: uploading ? null : _pickAndUpload,
-          icon: const Icon(Icons.upload_file_rounded),
-          label: Text(
-            uploading ? 'Mengunggah…' : 'Import CSV/TXT/XLSX/XLS/PDF',
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Data roster berisi NIK; akses dibatasi untuk pengelola komunitas.',
-          style: TextStyle(color: Colors.black54, fontSize: 12),
-        ),
-        if (loading)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(),
+    body: BottomSafeBody(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          FilledButton.icon(
+            onPressed: uploading ? null : _pickAndUpload,
+            icon: const Icon(Icons.upload_file_rounded),
+            label: Text(
+              uploading ? 'Mengunggah…' : 'Import CSV/TXT/XLSX/XLS/PDF',
             ),
-          )
-        else if (error != null)
-          TextButton(onPressed: _load, child: Text(error!))
-        else
-          ApiListView(items: roster, emptyText: 'Roster belum berisi data.'),
-      ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Data roster berisi NIK; akses dibatasi untuk pengelola komunitas.',
+            style: TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+          if (loading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (error != null)
+            TextButton(onPressed: _load, child: Text(error!))
+          else
+            ApiListView(items: roster, emptyText: 'Roster belum berisi data.'),
+        ],
+      ),
     ),
   );
 }

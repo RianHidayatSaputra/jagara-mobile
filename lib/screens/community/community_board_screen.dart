@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../widgets/api_data_card.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 enum CommunityBoardKind { safety, activities }
 
@@ -65,50 +66,52 @@ class _CommunityBoardScreenState extends State<CommunityBoardScreen> {
             : 'Papan aktivitas family',
       ),
     ),
-    body: ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        if (widget.kind == CommunityBoardKind.activities)
-          DropdownButtonFormField<String>(
-            initialValue: period,
-            decoration: const InputDecoration(labelText: 'Periode'),
-            items: const [
-              DropdownMenuItem(value: 'today', child: Text('Hari ini')),
-              DropdownMenuItem(value: 'week', child: Text('Minggu ini')),
-              DropdownMenuItem(value: 'all', child: Text('Semua')),
-            ],
-            onChanged: (value) {
-              if (value != null) {
-                setState(() => period = value);
-                _load();
-              }
-            },
-          ),
-        if (loading)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(),
+    body: BottomSafeBody(
+      child: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          if (widget.kind == CommunityBoardKind.activities)
+            DropdownButtonFormField<String>(
+              initialValue: period,
+              decoration: const InputDecoration(labelText: 'Periode'),
+              items: const [
+                DropdownMenuItem(value: 'today', child: Text('Hari ini')),
+                DropdownMenuItem(value: 'week', child: Text('Minggu ini')),
+                DropdownMenuItem(value: 'all', child: Text('Semua')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => period = value);
+                  _load();
+                }
+              },
             ),
-          )
-        else if (error != null)
-          TextButton(onPressed: _load, child: Text(error!))
-        else ...[
-          if (data != null) ApiDataCard(data: data!, title: 'Ringkasan'),
-          const SizedBox(height: 12),
-          ApiListView(
-            items: items,
-            emptyText: widget.kind == CommunityBoardKind.safety
-                ? 'Papan belum memiliki respons untuk event ini.'
-                : 'Belum ada aktivitas yang dibagikan.',
-          ),
-          if (widget.kind == CommunityBoardKind.safety)
-            const Text(
-              'BELUM_MERESPONS bukan bukti warga celaka.',
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+          if (loading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (error != null)
+            TextButton(onPressed: _load, child: Text(error!))
+          else ...[
+            if (data != null) ApiDataCard(data: data!, title: 'Ringkasan'),
+            const SizedBox(height: 12),
+            ApiListView(
+              items: items,
+              emptyText: widget.kind == CommunityBoardKind.safety
+                  ? 'Papan belum memiliki respons untuk event ini.'
+                  : 'Belum ada aktivitas yang dibagikan.',
             ),
+            if (widget.kind == CommunityBoardKind.safety)
+              const Text(
+                'BELUM_MERESPONS bukan bukti warga celaka.',
+                style: TextStyle(color: Colors.black54, fontSize: 12),
+              ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }

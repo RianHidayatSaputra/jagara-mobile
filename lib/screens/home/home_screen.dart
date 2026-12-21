@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
-import '../../services/air_quality_index.dart';
 import '../../services/location_service.dart';
+import '../../services/place_name.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/earthquake_area.dart';
@@ -31,6 +31,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? air;
   Map<String, dynamic>? pending;
   Map<String, dynamic>? location;
+  String? placeName;
+  bool placeResolved = false;
   List<dynamic> contacts = const [];
   bool contactsLoaded = false;
   String? earthquakeError;
@@ -48,6 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
       loading = true;
       earthquakeError = null;
       airError = null;
+      placeName = null;
+      placeResolved = false;
     });
     try {
       await LocationService.instance.updateServer();
@@ -106,6 +110,22 @@ class _HomeScreenState extends State<HomeScreen> {
     if (checkIn != null) {
       unawaited(NotificationService.instance.remindCheckIn(checkIn));
     }
+    final lat = double.tryParse('${location?['latitude']}');
+    final lon = double.tryParse('${location?['longitude']}');
+    if (lat != null && lon != null) {
+      final name = await reversePlaceName(lat, lon);
+      if (mounted) {
+        setState(() {
+          placeName = name;
+          placeResolved = true;
+        });
+      }
+    } else if (mounted) {
+      setState(() {
+        placeName = null;
+        placeResolved = false;
+      });
+    }
   }
 
   @override
@@ -114,7 +134,12 @@ class _HomeScreenState extends State<HomeScreen> {
     onRefresh: _load,
     child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 30),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14,
+        20,
+        30 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         _buildHeader(),
         const SizedBox(height: 20),
@@ -185,8 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const _EmptyFeatureCard(
             icon: Icons.shield_moon_rounded,
             title: 'Tidak ada gempa relevan',
-            message:
-                'Beranda akan menampilkan peringatan yang cocok dengan lokasi tersimpan Anda.',
+            message: '',
             tint: Color(0xFFF0F2FA),
             accent: Color(0xFF6673A7),
           )
@@ -259,7 +283,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        if (location != null) ...[
+        if (location?['latitude'] != null &&
+            location?['longitude'] != null) ...[
           const SizedBox(height: 17),
           Row(
             children: [
@@ -271,21 +296,16 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Lokasi ${formatCoordinate(location!['latitude'])}, ${formatCoordinate(location!['longitude'])} • ${location!['recorded_at'] ?? location!['created_at'] ?? ''}',
+                  placeName ??
+                      (placeResolved
+                          ? 'Wilayah belum dikenali'
+                          : 'Mencari nama wilayah…'),
                   style: const TextStyle(color: Colors.black54, fontSize: 11),
                 ),
               ),
             ],
           ),
         ],
-        const SizedBox(height: 14),
-        const Center(
-          child: Text(
-            'Gempa: BMKG / InaTEWS  •  Udara: Open-Meteo',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black45, fontSize: 11),
-          ),
-        ),
       ],
     ),
   );
@@ -411,35 +431,6 @@ class _HeroCardState extends State<_HeroCard>
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          color: Color(0xFFC5FFE0),
-                          size: 14,
-                        ),
-                        SizedBox(width: 5),
-                        Text(
-                          'SIAP SIAGA BERSAMA',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: .45,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   const Spacer(),
                   AnimatedBuilder(
                     animation: _controller,
@@ -473,15 +464,6 @@ class _HeroCardState extends State<_HeroCard>
                   height: 1.12,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -.5,
-                ),
-              ),
-              const SizedBox(height: 9),
-              const Text(
-                'Pantau kondisi, keselamatan, dan aktivitas Anda dalam satu tempat.',
-                style: TextStyle(
-                  color: Color(0xFFD7F5E5),
-                  fontSize: 13,
-                  height: 1.35,
                 ),
               ),
               const SizedBox(height: 17),
@@ -827,15 +809,17 @@ class _EmptyFeatureCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(
-                message,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 12,
-                  height: 1.35,
+              if (message.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

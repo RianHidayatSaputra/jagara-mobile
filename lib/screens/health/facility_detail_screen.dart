@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class FacilityDetailScreen extends StatelessWidget {
   const FacilityDetailScreen({super.key, required this.facility});
@@ -20,145 +21,151 @@ class FacilityDetailScreen extends StatelessWidget {
         backgroundColor: AppColors.background,
         title: const Text('Detail faskes'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(17),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF5149B8), Color(0xFF8378E6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .2),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Icon(
-                    Icons.local_hospital_rounded,
-                    color: Colors.white,
-                    size: 25,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _typeLabel(facility['type']?.toString()),
-                        style: const TextStyle(
-                          color: Color(0xFFE8E5FF),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 19,
-                          height: 1.2,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 17),
-          _sectionTitle('Lokasi faskes'),
-          const SizedBox(height: 8),
-          if (point == null)
+      body: BottomSafeBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          children: [
             Container(
-              height: 190,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F3F8),
-                borderRadius: BorderRadius.circular(20),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF5149B8), Color(0xFF8378E6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
               ),
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
+              child: Row(
                 children: [
-                  Icon(
-                    Icons.location_off_rounded,
-                    color: Color(0xFF777F91),
-                    size: 32,
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .2),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Icon(
+                      Icons.local_hospital_rounded,
+                      color: Colors.white,
+                      size: 25,
+                    ),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Koordinat lokasi tidak tersedia dari API.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.black54),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _typeLabel(facility['type']?.toString()),
+                          style: const TextStyle(
+                            color: Color(0xFFE8E5FF),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            height: 1.2,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            )
-          else
-            _FacilityMap(point: point, name: name),
-          const SizedBox(height: 15),
-          _sectionTitle('Informasi'),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(19),
-              border: Border.all(color: const Color(0xFFE8ECEA)),
             ),
-            child: Column(
-              children: [
-                if (address != null && address.isNotEmpty)
-                  _InfoRow(
-                    icon: Icons.place_outlined,
-                    label: 'Alamat',
-                    value: address,
-                  ),
-                if (facility['distance_km'] != null)
-                  _InfoRow(
-                    icon: Icons.near_me_outlined,
-                    label: 'Jarak',
-                    value: '${facility['distance_km']} km (garis lurus)',
-                  ),
-                if (phone != null && phone.isNotEmpty)
-                  _InfoRow(
-                    icon: Icons.phone_outlined,
-                    label: 'Telepon',
-                    value: phone,
-                  ),
-                if (facility['location_accuracy'] != null)
-                  _InfoRow(
-                    icon: Icons.my_location_rounded,
-                    label: 'Akurasi lokasi',
-                    value: facility['location_accuracy'].toString(),
-                  ),
-                if (facility['source'] != null)
-                  _InfoRow(
-                    icon: Icons.dataset_outlined,
-                    label: 'Sumber data',
-                    value: facility['source'].toString(),
-                  ),
-              ],
+            const SizedBox(height: 17),
+            _sectionTitle('Lokasi faskes'),
+            const SizedBox(height: 8),
+            if (point == null)
+              Container(
+                height: 190,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F3F8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.location_off_rounded,
+                      color: Color(0xFF777F91),
+                      size: 32,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Koordinat lokasi tidak tersedia dari API.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  ],
+                ),
+              )
+            else
+              _FacilityMap(point: point, name: name),
+            const SizedBox(height: 15),
+            _sectionTitle('Informasi'),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(19),
+                border: Border.all(color: const Color(0xFFE8ECEA)),
+              ),
+              child: Column(
+                children: [
+                  if (address != null && address.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.place_outlined,
+                      label: 'Alamat',
+                      value: address,
+                    ),
+                  if (facility['distance_km'] != null)
+                    _InfoRow(
+                      icon: Icons.near_me_outlined,
+                      label: 'Jarak',
+                      value: '${facility['distance_km']} km (garis lurus)',
+                    ),
+                  if (phone != null && phone.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.phone_outlined,
+                      label: 'Telepon',
+                      value: phone,
+                    ),
+                  if (facility['location_accuracy'] != null)
+                    _InfoRow(
+                      icon: Icons.my_location_rounded,
+                      label: 'Akurasi lokasi',
+                      value: facility['location_accuracy'].toString(),
+                    ),
+                  if (facility['source'] != null)
+                    _InfoRow(
+                      icon: Icons.dataset_outlined,
+                      label: 'Sumber data',
+                      value: facility['source'].toString(),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Jarak pada data adalah garis lurus, bukan rute jalan. Ketersediaan IGD tidak realtime.',
-            style: TextStyle(color: Colors.black54, fontSize: 11, height: 1.4),
-          ),
-        ],
+            const SizedBox(height: 12),
+            const Text(
+              'Jarak pada data adalah garis lurus, bukan rute jalan. Ketersediaan IGD tidak realtime.',
+              style: TextStyle(
+                color: Colors.black54,
+                fontSize: 11,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../utils/notice.dart';
 import '../../widgets/api_data_card.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class CommunityCreateScreen extends StatefulWidget {
   const CommunityCreateScreen({super.key});
@@ -33,63 +34,65 @@ class _CommunityCreateScreenState extends State<CommunityCreateScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Buat komunitas')),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        DropdownButtonFormField<String>(
-          initialValue: type,
-          decoration: const InputDecoration(labelText: 'Jenis komunitas'),
-          items: const [
-            DropdownMenuItem(value: 'rt', child: Text('RT')),
-            DropdownMenuItem(value: 'rw', child: Text('RW')),
-            DropdownMenuItem(value: 'desa', child: Text('Desa')),
-            DropdownMenuItem(value: 'instansi', child: Text('Instansi')),
-            DropdownMenuItem(value: 'family', child: Text('Family')),
+    body: BottomSafeBody(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: type,
+            decoration: const InputDecoration(labelText: 'Jenis komunitas'),
+            items: const [
+              DropdownMenuItem(value: 'rt', child: Text('RT')),
+              DropdownMenuItem(value: 'rw', child: Text('RW')),
+              DropdownMenuItem(value: 'desa', child: Text('Desa')),
+              DropdownMenuItem(value: 'instansi', child: Text('Instansi')),
+              DropdownMenuItem(value: 'family', child: Text('Family')),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => type = value);
+            },
+          ),
+          const SizedBox(height: 10),
+          _field(_name, 'Nama komunitas'),
+          if (type != 'family') ...[
+            const SizedBox(height: 10),
+            _field(_district, 'Kecamatan'),
+            const SizedBox(height: 10),
+            _field(_village, 'Desa / kelurahan'),
           ],
-          onChanged: (value) {
-            if (value != null) setState(() => type = value);
-          },
-        ),
-        const SizedBox(height: 10),
-        _field(_name, 'Nama komunitas'),
-        if (type != 'family') ...[
+          if (type == 'rt') ...[
+            const SizedBox(height: 10),
+            _field(_rt, 'Nomor RT'),
+          ],
+          if (type == 'rw') ...[
+            const SizedBox(height: 10),
+            _field(_rw, 'Nomor RW'),
+          ],
           const SizedBox(height: 10),
-          _field(_district, 'Kecamatan'),
-          const SizedBox(height: 10),
-          _field(_village, 'Desa / kelurahan'),
-        ],
-        if (type == 'rt') ...[
-          const SizedBox(height: 10),
-          _field(_rt, 'Nomor RT'),
-        ],
-        if (type == 'rw') ...[
-          const SizedBox(height: 10),
-          _field(_rw, 'Nomor RW'),
-        ],
-        const SizedBox(height: 10),
-        TextField(
-          controller: _roster,
-          minLines: 2,
-          maxLines: 5,
-          decoration: const InputDecoration(
-            labelText: 'Roster awal (opsional)',
-            hintText: 'NIK,Nama — satu warga per baris',
-            helperText: 'NIK harus 16 digit.',
-            filled: true,
-            fillColor: Colors.white,
+          TextField(
+            controller: _roster,
+            minLines: 2,
+            maxLines: 5,
+            decoration: const InputDecoration(
+              labelText: 'Roster awal (opsional)',
+              hintText: 'NIK,Nama — satu warga per baris',
+              helperText: 'NIK harus 16 digit.',
+              filled: true,
+              fillColor: Colors.white,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: saving ? null : _create,
-          child: Text(saving ? 'Membuat…' : 'Buat komunitas'),
-        ),
-        if (result != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 15),
-            child: ApiDataCard(data: result!, title: 'Kode undangan'),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: saving ? null : _create,
+            child: Text(saving ? 'Membuat…' : 'Buat komunitas'),
           ),
-      ],
+          if (result != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 15),
+              child: ApiDataCard(data: result!, title: 'Kode undangan'),
+            ),
+        ],
+      ),
     ),
   );
   Widget _field(TextEditingController c, String label) => TextField(

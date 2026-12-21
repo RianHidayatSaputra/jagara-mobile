@@ -6,7 +6,6 @@ import '../../services/notification_service.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
-import '../../widgets/api_data_card.dart';
 
 class MonitorScreen extends StatefulWidget {
   const MonitorScreen({super.key});
@@ -142,7 +141,12 @@ class _MonitorScreenState extends State<MonitorScreen>
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              22,
+              20,
+              30 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               const Text(
                 'Pantau kondisi',
@@ -152,11 +156,6 @@ class _MonitorScreenState extends State<MonitorScreen>
                   fontWeight: FontWeight.w900,
                   letterSpacing: -.5,
                 ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'Check-in sederhana untuk menjaga kabar Anda tetap terhubung.',
-                style: TextStyle(color: Colors.black54, height: 1.35),
               ),
               const SizedBox(height: 18),
               _buildHero(),
@@ -199,19 +198,6 @@ class _MonitorScreenState extends State<MonitorScreen>
                 ),
                 child: _buildCheckInContent(),
               ),
-              if (settings != null) ...[
-                const SizedBox(height: 18),
-                _SectionLabel(
-                  icon: Icons.tune_rounded,
-                  title: 'Jadwal dan pengaturan',
-                ),
-                const SizedBox(height: 8),
-                ApiDataCard(
-                  data: settings!,
-                  title: 'Dari server JAGARA',
-                  excluded: const {'enabled'},
-                ),
-              ],
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -267,23 +253,6 @@ class _MonitorScreenState extends State<MonitorScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'HARIAN • JAGARA',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    letterSpacing: .6,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 13),
               const Text(
                 'Kabar baik\ndari Anda?',
                 style: TextStyle(
@@ -292,11 +261,6 @@ class _MonitorScreenState extends State<MonitorScreen>
                   height: 1.12,
                   fontWeight: FontWeight.w900,
                 ),
-              ),
-              const SizedBox(height: 7),
-              const Text(
-                'Jawab check-in saat pertanyaan tersedia.',
-                style: TextStyle(color: Color(0xFFE8FFF1), fontSize: 12),
               ),
             ],
           ),
@@ -417,10 +381,8 @@ class _MonitorScreenState extends State<MonitorScreen>
         icon: enabled
             ? Icons.check_circle_outline_rounded
             : Icons.pause_circle_outline_rounded,
-        title: enabled ? 'Semua beres untuk sekarang' : 'Pantau sedang dijeda',
-        message: enabled
-            ? 'Belum ada check-in yang menunggu jawaban. Pertanyaan berikutnya muncul saat tersedia dari server.'
-            : 'Aktifkan Pantau untuk menerima check-in harian dari server.',
+        title: 'Belum ada check-in.',
+        message: '',
         tint: enabled ? const Color(0xFFEAF7EF) : const Color(0xFFF1F2F4),
         accent: enabled ? AppColors.forest : const Color(0xFF7F8984),
       );
@@ -638,15 +600,17 @@ class _StateCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 5),
-              Text(
-                message,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 12,
-                  height: 1.4,
+              if (message.isNotEmpty) ...[
+                const SizedBox(height: 5),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.black54,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
                 ),
-              ),
+              ],
               if (actionLabel != null) ...[
                 const SizedBox(height: 8),
                 TextButton(
@@ -667,22 +631,5 @@ class _StateCard extends StatelessWidget {
         ),
       ],
     ),
-  );
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.icon, required this.title});
-  final IconData icon;
-  final String title;
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icon, color: AppColors.forest, size: 18),
-      const SizedBox(width: 7),
-      Text(
-        title,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-      ),
-    ],
   );
 }

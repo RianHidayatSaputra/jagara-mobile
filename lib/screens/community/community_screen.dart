@@ -13,25 +13,14 @@ class CommunityScreen extends StatefulWidget {
   State<CommunityScreen> createState() => _CommunityScreenState();
 }
 
-class _CommunityScreenState extends State<CommunityScreen>
-    with SingleTickerProviderStateMixin {
+class _CommunityScreenState extends State<CommunityScreen> {
   List<dynamic> communities = const [];
   bool loading = true;
   String? error;
-  late final AnimationController _float = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1900),
-  )..repeat(reverse: true);
   @override
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -113,195 +102,118 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 1.15,
-    child: RefreshIndicator(
-      color: AppColors.forest,
-      onRefresh: _load,
-      child: PageScaffold(
-        title: 'Komunitas',
-        subtitle: 'Saling terhubung dan jaga warga bersama.',
-        topPadding: 42,
-        children: [
-          _hero(),
-          const SizedBox(height: 16),
-          Row(
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: RefreshIndicator(
+          color: AppColors.forest,
+          onRefresh: _load,
+          child: PageScaffold(
+            title: 'Komunitas',
+            topPadding: 20,
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _join,
-                  icon: const Icon(Icons.group_add_rounded),
-                  label: const Text('Gabung'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFECEBFF),
-                    foregroundColor: const Color(0xFF6357C6),
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    final created = await Navigator.push<bool>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const CommunityCreateScreen(),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _join,
+                      icon: const Icon(Icons.group_add_rounded),
+                      label: const Text('Gabung'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFECEBFF),
+                        foregroundColor: const Color(0xFF6357C6),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
                       ),
-                    );
-                    if (created == true && context.mounted) {
-                      showNotice(context, 'Komunitas berhasil dibuat.');
-                      await _load();
-                    }
-                  },
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Buat'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.forest,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 21, bottom: 9),
-            child: Text(
-              'Komunitas Anda',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-            ),
-          ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutCubic,
-            child: loading
-                ? const Padding(
-                    key: ValueKey('community-loading'),
-                    padding: EdgeInsets.all(20),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : error != null
-                ? _CommunityStateCard(
-                    key: const ValueKey('community-error'),
-                    icon: Icons.cloud_off_rounded,
-                    title: 'Komunitas belum termuat',
-                    body: error!,
-                    onTap: _load,
-                  )
-                : communities.isEmpty
-                ? const _CommunityStateCard(
-                    key: ValueKey('community-empty'),
-                    icon: Icons.diversity_3_rounded,
-                    title: 'Mulai terhubung',
-                    body:
-                        'Anda belum memiliki komunitas. Gabung dengan kode atau buat komunitas baru.',
-                  )
-                : Column(
-                    key: const ValueKey('community-list'),
-                    children: communities
-                        .whereType<Map<String, dynamic>>()
-                        .map(_communityCard)
-                        .toList(),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        final created = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CommunityCreateScreen(),
+                          ),
+                        );
+                        if (created == true && context.mounted) {
+                          showNotice(context, 'Komunitas berhasil dibuat.');
+                          await _load();
+                        }
+                      },
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Buat'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.forest,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
+                    ),
                   ),
-          ),
-          const SizedBox(height: 10),
-          const ApiDataCard(
-            data: {
-              'roster': 'Import dan akses roster memerlukan peran owner/admin.',
-              'activity board':
-                  'Papan aktivitas hanya tersedia untuk komunitas family.',
-            },
-            title: 'Akses komunitas',
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _hero() => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF5149B8), Color(0xFF8378E6), Color(0xFFB3A5F5)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      borderRadius: BorderRadius.circular(24),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x2A655BCB),
-          blurRadius: 20,
-          offset: Offset(0, 9),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'BERSAMA LEBIH SIAP',
-                style: TextStyle(
-                  color: Color(0xFFE8E5FF),
-                  fontSize: 10,
-                  letterSpacing: .7,
-                  fontWeight: FontWeight.w800,
+                ],
+              ),
+              const Padding(
+                padding: EdgeInsets.only(top: 21, bottom: 9),
+                child: Text(
+                  'Komunitas Anda',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                 ),
               ),
-              SizedBox(height: 8),
-              Text(
-                'Komunitas yang\nsaling menjaga.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 21,
-                  height: 1.15,
-                  fontWeight: FontWeight.w900,
-                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOutCubic,
+                child: loading
+                    ? const Padding(
+                        key: ValueKey('community-loading'),
+                        padding: EdgeInsets.all(20),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    : error != null
+                    ? _CommunityStateCard(
+                        key: const ValueKey('community-error'),
+                        icon: Icons.cloud_off_rounded,
+                        title: 'Komunitas belum termuat',
+                        body: error!,
+                        onTap: _load,
+                      )
+                    : communities.isEmpty
+                    ? const _CommunityStateCard(
+                        key: ValueKey('community-empty'),
+                        icon: Icons.diversity_3_rounded,
+                        title: 'Mulai terhubung',
+                        body:
+                            'Anda belum memiliki komunitas. Gabung dengan kode atau buat komunitas baru.',
+                      )
+                    : Column(
+                        key: const ValueKey('community-list'),
+                        children: communities
+                            .whereType<Map<String, dynamic>>()
+                            .map(_communityCard)
+                            .toList(),
+                      ),
               ),
-              SizedBox(height: 6),
-              Text(
-                'Buat atau bergabung dengan komunitas Anda.',
-                style: TextStyle(
-                  color: Color(0xFFF0EDFF),
-                  fontSize: 11,
-                  height: 1.35,
-                ),
+              const SizedBox(height: 10),
+              const ApiDataCard(
+                data: {
+                  'roster':
+                      'Import dan akses roster memerlukan peran owner/admin.',
+                  'activity board':
+                      'Papan aktivitas hanya tersedia untuk komunitas family.',
+                },
+                title: 'Akses komunitas',
               ),
             ],
           ),
         ),
-        const SizedBox(width: 10),
-        AnimatedBuilder(
-          animation: _float,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(0, -5 * _float.value),
-            child: child,
-          ),
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .2),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: .4)),
-            ),
-            child: const Icon(
-              Icons.diversity_3_rounded,
-              color: Colors.white,
-              size: 32,
-            ),
-          ),
-        ),
-      ],
+      ),
     ),
   );
 

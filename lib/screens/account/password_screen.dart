@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../utils/notice.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class PasswordScreen extends StatefulWidget {
   const PasswordScreen({super.key});
@@ -24,20 +25,22 @@ class _PasswordScreenState extends State<PasswordScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Ganti password')),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        _field(current, 'Password saat ini'),
-        const SizedBox(height: 12),
-        _field(password, 'Password baru'),
-        const SizedBox(height: 12),
-        _field(confirmation, 'Ulangi password baru'),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: saving ? null : _save,
-          child: Text(saving ? 'Menyimpan…' : 'Simpan password'),
-        ),
-      ],
+    body: BottomSafeBody(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _field(current, 'Password saat ini'),
+          const SizedBox(height: 12),
+          _field(password, 'Password baru'),
+          const SizedBox(height: 12),
+          _field(confirmation, 'Ulangi password baru'),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: saving ? null : _save,
+            child: Text(saving ? 'Menyimpan…' : 'Simpan password'),
+          ),
+        ],
+      ),
     ),
   );
   Widget _field(TextEditingController c, String label) => TextField(

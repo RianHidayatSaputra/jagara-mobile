@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/bottom_safe_body.dart';
 import 'community_board_screen.dart';
 import 'community_roster_screen.dart';
 import 'join_requests_screen.dart';
@@ -63,140 +64,142 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>
         backgroundColor: AppColors.background,
         title: const Text('Detail komunitas'),
       ),
-      body: RefreshIndicator(
-        color: AppColors.forest,
-        onRefresh: _load,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          switchInCurve: Curves.easeOutCubic,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, .04),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
+      body: BottomSafeBody(
+        child: RefreshIndicator(
+          color: AppColors.forest,
+          onRefresh: _load,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            switchInCurve: Curves.easeOutCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, .04),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
             ),
-          ),
-          child: loading
-              ? ListView(
-                  key: const ValueKey('community-detail-loading'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: const [
-                    SizedBox(height: 190),
-                    Center(child: CircularProgressIndicator()),
-                  ],
-                )
-              : error != null && community == null
-              ? ListView(
-                  key: const ValueKey('community-detail-error'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    _DetailStateCard(
-                      title: 'Detail belum termuat',
-                      message: error!,
-                      onTap: _load,
-                    ),
-                  ],
-                )
-              : ListView(
-                  key: const ValueKey('community-detail-content'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-                  children: [
-                    _detailHero(data),
-                    const SizedBox(height: 18),
-                    const _CommunityDetailHeading(
-                      title: 'Informasi komunitas',
-                      icon: Icons.info_rounded,
-                      color: Color(0xFF228B86),
-                    ),
-                    const SizedBox(height: 9),
-                    _communityInformation(data),
-                    if (data['code'] != null)
-                      _inviteCode(data['code'].toString()),
-                    if (type == 'family') ...[
-                      const SizedBox(height: 18),
-                      const _CommunityDetailHeading(
-                        title: 'Aktivitas keluarga',
-                        icon: Icons.directions_run_rounded,
-                        color: Color(0xFF248FBA),
-                      ),
-                      const SizedBox(height: 9),
-                      _button(
-                        context,
-                        'Papan aktivitas keluarga',
-                        Icons.directions_run_rounded,
-                        () => _open(
-                          context,
-                          CommunityBoardScreen(
-                            communityId: widget.communityId,
-                            kind: CommunityBoardKind.activities,
-                          ),
-                        ),
-                        color: const Color(0xFF248FBA),
-                        tint: const Color(0xFFE7F5FC),
-                      ),
+            child: loading
+                ? ListView(
+                    key: const ValueKey('community-detail-loading'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      SizedBox(height: 190),
+                      Center(child: CircularProgressIndicator()),
                     ],
-                    if (manager) ...[
-                      const SizedBox(height: 12),
-                      const _CommunityDetailHeading(
-                        title: 'Menu pengelola',
-                        icon: Icons.admin_panel_settings_rounded,
-                        color: Color(0xFF7166D8),
-                      ),
-                      const SizedBox(height: 9),
-                      _button(
-                        context,
-                        'Antrean persetujuan',
-                        Icons.how_to_reg_rounded,
-                        () => _open(
-                          context,
-                          JoinRequestsScreen(communityId: widget.communityId),
-                        ),
-                        color: const Color(0xFF7166D8),
-                        tint: const Color(0xFFF0EEFF),
-                      ),
-                      _button(
-                        context,
-                        'Roster NIK',
-                        Icons.list_alt_rounded,
-                        () => _open(
-                          context,
-                          CommunityRosterScreen(
-                            communityId: widget.communityId,
-                          ),
-                        ),
-                        color: const Color(0xFF228B86),
-                        tint: const Color(0xFFEAF7F4),
-                      ),
-                      _button(
-                        context,
-                        'Papan keselamatan gempa',
-                        Icons.health_and_safety_rounded,
-                        () => _open(
-                          context,
-                          CommunityBoardScreen(
-                            communityId: widget.communityId,
-                            kind: CommunityBoardKind.safety,
-                          ),
-                        ),
-                        color: const Color(0xFFE2684F),
-                        tint: const Color(0xFFFFF0EC),
-                      ),
-                    ],
-                    if (error != null) ...[
-                      const SizedBox(height: 12),
+                  )
+                : error != null && community == null
+                ? ListView(
+                    key: const ValueKey('community-detail-error'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(20),
+                    children: [
                       _DetailStateCard(
-                        title: 'Pembaruan gagal',
+                        title: 'Detail belum termuat',
                         message: error!,
                         onTap: _load,
                       ),
                     ],
-                  ],
-                ),
+                  )
+                : ListView(
+                    key: const ValueKey('community-detail-content'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+                    children: [
+                      _detailHero(data),
+                      const SizedBox(height: 18),
+                      const _CommunityDetailHeading(
+                        title: 'Informasi komunitas',
+                        icon: Icons.info_rounded,
+                        color: Color(0xFF228B86),
+                      ),
+                      const SizedBox(height: 9),
+                      _communityInformation(data),
+                      if (data['code'] != null)
+                        _inviteCode(data['code'].toString()),
+                      if (type == 'family') ...[
+                        const SizedBox(height: 18),
+                        const _CommunityDetailHeading(
+                          title: 'Aktivitas keluarga',
+                          icon: Icons.directions_run_rounded,
+                          color: Color(0xFF248FBA),
+                        ),
+                        const SizedBox(height: 9),
+                        _button(
+                          context,
+                          'Papan aktivitas keluarga',
+                          Icons.directions_run_rounded,
+                          () => _open(
+                            context,
+                            CommunityBoardScreen(
+                              communityId: widget.communityId,
+                              kind: CommunityBoardKind.activities,
+                            ),
+                          ),
+                          color: const Color(0xFF248FBA),
+                          tint: const Color(0xFFE7F5FC),
+                        ),
+                      ],
+                      if (manager) ...[
+                        const SizedBox(height: 12),
+                        const _CommunityDetailHeading(
+                          title: 'Menu pengelola',
+                          icon: Icons.admin_panel_settings_rounded,
+                          color: Color(0xFF7166D8),
+                        ),
+                        const SizedBox(height: 9),
+                        _button(
+                          context,
+                          'Antrean persetujuan',
+                          Icons.how_to_reg_rounded,
+                          () => _open(
+                            context,
+                            JoinRequestsScreen(communityId: widget.communityId),
+                          ),
+                          color: const Color(0xFF7166D8),
+                          tint: const Color(0xFFF0EEFF),
+                        ),
+                        _button(
+                          context,
+                          'Roster NIK',
+                          Icons.list_alt_rounded,
+                          () => _open(
+                            context,
+                            CommunityRosterScreen(
+                              communityId: widget.communityId,
+                            ),
+                          ),
+                          color: const Color(0xFF228B86),
+                          tint: const Color(0xFFEAF7F4),
+                        ),
+                        _button(
+                          context,
+                          'Papan keselamatan gempa',
+                          Icons.health_and_safety_rounded,
+                          () => _open(
+                            context,
+                            CommunityBoardScreen(
+                              communityId: widget.communityId,
+                              kind: CommunityBoardKind.safety,
+                            ),
+                          ),
+                          color: const Color(0xFFE2684F),
+                          tint: const Color(0xFFFFF0EC),
+                        ),
+                      ],
+                      if (error != null) ...[
+                        const SizedBox(height: 12),
+                        _DetailStateCard(
+                          title: 'Pembaruan gagal',
+                          message: error!,
+                          onTap: _load,
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/bottom_safe_body.dart';
 import '../../widgets/empty_state.dart';
 import 'facility_detail_screen.dart';
 
@@ -50,131 +51,133 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
       backgroundColor: AppColors.background,
       title: const Text('Faskes terdekat'),
     ),
-    body: RefreshIndicator(
-      color: AppColors.forest,
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-        children: [
-          _hero(),
-          const SizedBox(height: 18),
-          const Text(
-            'Atur pencarian',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  initialValue: radius,
-                  decoration: const InputDecoration(labelText: 'Radius'),
-                  items: const [5000, 10000, 20000]
-                      .map(
-                        (value) => DropdownMenuItem(
-                          value: value,
-                          child: Text('${value ~/ 1000} km'),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: loading
-                      ? null
-                      : (value) {
-                          if (value != null) setState(() => radius = value);
-                        },
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: DropdownButtonFormField<String?>(
-                  initialValue: type,
-                  decoration: const InputDecoration(labelText: 'Jenis'),
-                  items: const [
-                    DropdownMenuItem(value: null, child: Text('Semua')),
-                    DropdownMenuItem(
-                      value: 'hospital',
-                      child: Text('Rumah sakit'),
-                    ),
-                    DropdownMenuItem(value: 'clinic', child: Text('Klinik')),
-                    DropdownMenuItem(
-                      value: 'puskesmas',
-                      child: Text('Puskesmas'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'dentist',
-                      child: Text('Dokter gigi'),
-                    ),
-                    DropdownMenuItem(value: 'other', child: Text('Lainnya')),
-                  ],
-                  onChanged: loading
-                      ? null
-                      : (value) => setState(() => type = value),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: loading ? null : _load,
-            icon: loading
-                ? const SizedBox(
-                    width: 17,
-                    height: 17,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.search_rounded),
-            label: Text(loading ? 'Mencari faskes…' : 'Cari faskes'),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF7166D8),
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
+    body: BottomSafeBody(
+      child: RefreshIndicator(
+        color: AppColors.forest,
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          children: [
+            _hero(),
+            const SizedBox(height: 18),
+            const Text(
+              'Atur pencarian',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Hasil pencarian',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-                ),
-              ),
-              if (!loading && error == null)
-                Text(
-                  '${facilities.length} lokasi',
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+            const SizedBox(height: 9),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int>(
+                    initialValue: radius,
+                    decoration: const InputDecoration(labelText: 'Radius'),
+                    items: const [5000, 10000, 20000]
+                        .map(
+                          (value) => DropdownMenuItem(
+                            value: value,
+                            child: Text('${value ~/ 1000} km'),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: loading
+                        ? null
+                        : (value) {
+                            if (value != null) setState(() => radius = value);
+                          },
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (loading)
-            const Padding(
-              padding: EdgeInsets.all(22),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (error != null)
-            _FacilitiesError(message: error!, onRetry: _load)
-          else if (facilities.isEmpty)
-            const EmptyState(
-              icon: Icons.location_searching_rounded,
-              title: 'Belum ada faskes ditemukan',
-              text: 'Coba pilih radius atau jenis fasilitas yang berbeda.',
-            )
-          else
-            ...facilities.whereType<Map<String, dynamic>>().map(
-              (facility) => _FacilityCard(facility: facility),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DropdownButtonFormField<String?>(
+                    initialValue: type,
+                    decoration: const InputDecoration(labelText: 'Jenis'),
+                    items: const [
+                      DropdownMenuItem(value: null, child: Text('Semua')),
+                      DropdownMenuItem(
+                        value: 'hospital',
+                        child: Text('Rumah sakit'),
+                      ),
+                      DropdownMenuItem(value: 'clinic', child: Text('Klinik')),
+                      DropdownMenuItem(
+                        value: 'puskesmas',
+                        child: Text('Puskesmas'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'dentist',
+                        child: Text('Dokter gigi'),
+                      ),
+                      DropdownMenuItem(value: 'other', child: Text('Lainnya')),
+                    ],
+                    onChanged: loading
+                        ? null
+                        : (value) => setState(() => type = value),
+                  ),
+                ),
+              ],
             ),
-          const SizedBox(height: 12),
-          const _FacilitiesNote(),
-        ],
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: loading ? null : _load,
+              icon: loading
+                  ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.search_rounded),
+              label: Text(loading ? 'Mencari faskes…' : 'Cari faskes'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF7166D8),
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Hasil pencarian',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                if (!loading && error == null)
+                  Text(
+                    '${facilities.length} lokasi',
+                    style: const TextStyle(
+                      color: Colors.black54,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(22),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (error != null)
+              _FacilitiesError(message: error!, onRetry: _load)
+            else if (facilities.isEmpty)
+              const EmptyState(
+                icon: Icons.location_searching_rounded,
+                title: 'Belum ada faskes ditemukan',
+                text: 'Coba pilih radius atau jenis fasilitas yang berbeda.',
+              )
+            else
+              ...facilities.whereType<Map<String, dynamic>>().map(
+                (facility) => _FacilityCard(facility: facility),
+              ),
+            const SizedBox(height: 12),
+            const _FacilitiesNote(),
+          ],
+        ),
       ),
     ),
   );

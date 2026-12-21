@@ -24,9 +24,3 @@ Future<int?> fetchEuropeanAqi(double latitude, double longitude) async {
     return null;
   }
 }
-
-String formatCoordinate(dynamic value) {
-  final number = value is num ? value.toDouble() : double.tryParse('$value');
-  if (number == null) return '—';
-  return number.toStringAsFixed(5);
-}

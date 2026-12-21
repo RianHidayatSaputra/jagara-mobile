@@ -3,7 +3,7 @@ import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../services/notification_service.dart';
 import '../../utils/notice.dart';
-import '../../widgets/api_data_card.dart';
+import '../../widgets/bottom_safe_body.dart';
 import '../safety/safety_confirmation_screen.dart';
 
 class DemoEarthquakeScreen extends StatefulWidget {
@@ -83,51 +83,52 @@ class _DemoEarthquakeScreenState extends State<DemoEarthquakeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Demo gempa')),
-    body: loading
-        ? const Center(child: CircularProgressIndicator())
-        : ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              if (status != null)
-                ApiDataCard(data: status!, title: 'Status mode demo'),
-              if (status?['enabled'] == true) ...[
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  initialValue: mode,
-                  decoration: const InputDecoration(labelText: 'Mode simulasi'),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'near_me',
-                      child: Text('Gempa dekat saya'),
+    body: BottomSafeBody(
+      child: loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                if (status?['enabled'] == true) ...[
+                  DropdownButtonFormField<String>(
+                    initialValue: mode,
+                    decoration: const InputDecoration(
+                      labelText: 'Mode simulasi',
                     ),
-                    DropdownMenuItem(
-                      value: 'clone_latest',
-                      child: Text('Salin gempa terakhir'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => mode = value);
-                  },
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: sending ? null : _trigger,
-                  icon: const Icon(Icons.science_outlined),
-                  label: Text(
-                    sending ? 'Membuat simulasi…' : 'Buat gempa simulasi',
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'near_me',
+                        child: Text('Gempa dekat saya'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'clone_latest',
+                        child: Text('Salin gempa terakhir'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setState(() => mode = value);
+                    },
                   ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Simulasi hanya untuk akun ini dan bukan alert BMKG sungguhan. Pusat gempa demo digeser sekitar 15 km dari lokasi HP, jadi koordinatnya tidak sama dengan titik Anda berdiri.',
-                  style: TextStyle(color: Colors.black54, fontSize: 12),
-                ),
-              ] else
-                const Padding(
-                  padding: EdgeInsets.only(top: 14),
-                  child: Text('Mode demo tidak aktif pada server ini.'),
-                ),
-            ],
-          ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: sending ? null : _trigger,
+                    icon: const Icon(Icons.science_outlined),
+                    label: Text(
+                      sending ? 'Membuat simulasi…' : 'Buat gempa simulasi',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Simulasi hanya untuk akun ini dan bukan alert BMKG sungguhan. Pusat gempa demo digeser sekitar 15 km dari lokasi HP, jadi koordinatnya tidak sama dengan titik Anda berdiri.',
+                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                  ),
+                ] else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 14),
+                    child: Text('Mode demo tidak aktif pada server ini.'),
+                  ),
+              ],
+            ),
+    ),
   );
 }

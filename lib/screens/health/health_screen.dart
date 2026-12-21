@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/air_quality_index.dart';
 import '../../services/api_client.dart';
 import '../../services/location_service.dart';
+import '../../services/place_name.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/facility_list_card.dart';
@@ -14,10 +15,10 @@ class HealthScreen extends StatefulWidget {
   State<HealthScreen> createState() => _HealthScreenState();
 }
 
-class _HealthScreenState extends State<HealthScreen>
-    with SingleTickerProviderStateMixin {
+class _HealthScreenState extends State<HealthScreen> {
   final _api = ApiClient();
   Map<String, dynamic>? air;
+  String? placeName;
   List<dynamic> facilities = const [];
   String? airError;
   String? facilityError;
@@ -25,21 +26,11 @@ class _HealthScreenState extends State<HealthScreen>
   String? type;
   bool loadingAir = true;
   bool loadingFacilities = true;
-  late final AnimationController _float = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1900),
-  )..repeat(reverse: true);
 
   @override
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -66,7 +57,18 @@ class _HealthScreenState extends State<HealthScreen>
           data['european_aqi'] = await fetchEuropeanAqi(lat, lon);
         }
       }
-      if (mounted) setState(() => air = data);
+      String? name;
+      final placeLat = double.tryParse('${data?['latitude']}');
+      final placeLon = double.tryParse('${data?['longitude']}');
+      if (placeLat != null && placeLon != null) {
+        name = await reversePlaceName(placeLat, placeLon);
+      }
+      if (mounted) {
+        setState(() {
+          air = data;
+          placeName = name;
+        });
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => airError = e.message);
     } finally {
@@ -98,10 +100,7 @@ class _HealthScreenState extends State<HealthScreen>
     onRefresh: _load,
     child: PageScaffold(
       title: 'Sehat',
-      subtitle: 'Pantau lingkungan dan temukan layanan kesehatan sekitar.',
       children: [
-        _healthHero(),
-        const SizedBox(height: 18),
         const _HealthSectionTitle(
           icon: Icons.air_rounded,
           title: 'Kualitas udara',
@@ -116,7 +115,7 @@ class _HealthScreenState extends State<HealthScreen>
             ),
           )
         else if (air != null)
-          _AirQualityCard(data: air!)
+          _AirQualityCard(data: air!, placeName: placeName)
         else
           InfoCard(
             icon: Icons.air_rounded,
@@ -237,86 +236,6 @@ class _HealthScreenState extends State<HealthScreen>
       ],
     ),
   );
-
-  Widget _healthHero() => Container(
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF087E68), Color(0xFF35B991), Color(0xFF8BDFB0)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      borderRadius: BorderRadius.circular(24),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x24118B6F),
-          blurRadius: 20,
-          offset: Offset(0, 9),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Text(
-                'JAGA DIRI, JAGA SEKITAR',
-                style: TextStyle(
-                  color: Color(0xFFD8FFF0),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: .7,
-                ),
-              ),
-              SizedBox(height: 9),
-              Text(
-                'Sehat dimulai\ndari informasi.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  height: 1.12,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: 7),
-              Text(
-                'Data udara dan fasilitas kesehatan di sekitar Anda.',
-                style: TextStyle(
-                  color: Color(0xFFE6FFF4),
-                  fontSize: 12,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        AnimatedBuilder(
-          animation: _float,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(0, -5 * _float.value),
-            child: child,
-          ),
-          child: Container(
-            width: 66,
-            height: 66,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .2),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: .4)),
-            ),
-            child: const Icon(
-              Icons.health_and_safety_rounded,
-              color: Colors.white,
-              size: 35,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _HealthSectionTitle extends StatelessWidget {
@@ -351,9 +270,10 @@ class _HealthSectionTitle extends StatelessWidget {
 }
 
 class _AirQualityCard extends StatelessWidget {
-  const _AirQualityCard({required this.data});
+  const _AirQualityCard({required this.data, this.placeName});
 
   final Map<String, dynamic> data;
+  final String? placeName;
 
   @override
   Widget build(BuildContext context) {
@@ -453,7 +373,7 @@ class _AirQualityCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Lokasi ${formatCoordinate(data['latitude'])}, ${formatCoordinate(data['longitude'])}',
+            placeName ?? 'Wilayah belum dikenali',
             style: const TextStyle(color: Colors.black54, fontSize: 12),
           ),
           if (data['european_aqi'] != null) ...[

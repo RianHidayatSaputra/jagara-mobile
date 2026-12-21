@@ -6,6 +6,7 @@ import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/earthquake_area.dart';
+import '../../widgets/bottom_safe_body.dart';
 import '../safety/safety_confirmation_screen.dart';
 
 class EarthquakeDetailScreen extends StatefulWidget {
@@ -69,104 +70,101 @@ class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-        children: [
-          if (_loading) ...[
-            const LinearProgressIndicator(minHeight: 3),
-            const SizedBox(height: 12),
-          ],
-          if (_error != null) ...[
-            _InlineMessage(text: 'Detail terbaru tidak tersedia: $_error'),
-            const SizedBox(height: 12),
-          ],
-          _Entrance(
-            child: _EarthquakeHero(
-              region: region,
-              magnitude: magnitude,
-              date: date,
-            ),
-          ),
-          const SizedBox(height: 15),
-          Row(
-            children: [
-              Expanded(
-                child: _MetricCard(
-                  icon: Icons.south_rounded,
-                  label: 'Kedalaman',
-                  value: depth == null ? '—' : '$depth km',
-                  color: const Color(0xFF4D79D8),
-                ),
+      body: BottomSafeBody(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          children: [
+            if (_loading) ...[
+              const LinearProgressIndicator(minHeight: 3),
+              const SizedBox(height: 12),
+            ],
+            if (_error != null) ...[
+              _InlineMessage(text: 'Detail terbaru tidak tersedia: $_error'),
+              const SizedBox(height: 12),
+            ],
+            _Entrance(
+              child: _EarthquakeHero(
+                region: region,
+                magnitude: magnitude,
+                date: date,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MetricCard(
-                  icon: Icons.my_location_rounded,
-                  label: 'Koordinat',
-                  value: point == null
-                      ? 'Tidak tersedia'
-                      : '${point.latitude.toStringAsFixed(3)}, ${point.longitude.toStringAsFixed(3)}',
-                  color: const Color(0xFF8B68D6),
+            ),
+            const SizedBox(height: 15),
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricCard(
+                    icon: Icons.south_rounded,
+                    label: 'Kedalaman',
+                    value: depth == null ? '—' : '$depth km',
+                    color: const Color(0xFF4D79D8),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricCard(
+                    icon: Icons.my_location_rounded,
+                    label: 'Koordinat',
+                    value: point == null
+                        ? 'Tidak tersedia'
+                        : '${point.latitude.toStringAsFixed(3)}, ${point.longitude.toStringAsFixed(3)}',
+                    color: const Color(0xFF8B68D6),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const _SectionHeading(
+              icon: Icons.map_outlined,
+              title: 'Lokasi gempa',
+            ),
+            const SizedBox(height: 9),
+            if (point == null)
+              const _MapUnavailable()
+            else
+              _EarthquakeMap(point: point, region: region),
+            if (_event['potency'] != null || _event['attribution'] != null) ...[
+              const SizedBox(height: 19),
+              const _SectionHeading(
+                icon: Icons.info_outline_rounded,
+                title: 'Informasi tambahan',
+              ),
+              const SizedBox(height: 9),
+              _ExtraInfoCard(event: _event),
+            ],
+            if (shakemap != null &&
+                shakemap.isNotEmpty &&
+                shakemap.startsWith('http')) ...[
+              const SizedBox(height: 19),
+              const _SectionHeading(
+                icon: Icons.image_search_rounded,
+                title: 'Shakemap',
+              ),
+              const SizedBox(height: 9),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.network(
+                  shakemap,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) => progress == null
+                      ? child
+                      : Container(
+                          height: 220,
+                          color: const Color(0xFFE9F0EC),
+                          alignment: Alignment.center,
+                          child: const CircularProgressIndicator(),
+                        ),
+                  errorBuilder: (_, _, _) => const _ShakemapUnavailable(),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 20),
-          const _SectionHeading(
-            icon: Icons.map_outlined,
-            title: 'Lokasi gempa',
-          ),
-          const SizedBox(height: 9),
-          if (point == null)
-            const _MapUnavailable()
-          else
-            _EarthquakeMap(point: point, region: region),
-          if (_event['potency'] != null || _event['attribution'] != null) ...[
-            const SizedBox(height: 19),
-            const _SectionHeading(
-              icon: Icons.info_outline_rounded,
-              title: 'Informasi tambahan',
-            ),
-            const SizedBox(height: 9),
-            _ExtraInfoCard(event: _event),
-          ],
-          if (shakemap != null &&
-              shakemap.isNotEmpty &&
-              shakemap.startsWith('http')) ...[
-            const SizedBox(height: 19),
-            const _SectionHeading(
-              icon: Icons.image_search_rounded,
-              title: 'Shakemap',
-            ),
-            const SizedBox(height: 9),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.network(
-                shakemap,
-                fit: BoxFit.cover,
-                loadingBuilder: (context, child, progress) => progress == null
-                    ? child
-                    : Container(
-                        height: 220,
-                        color: const Color(0xFFE9F0EC),
-                        alignment: Alignment.center,
-                        child: const CircularProgressIndicator(),
-                      ),
-                errorBuilder: (_, _, _) => const _ShakemapUnavailable(),
-              ),
+            const SizedBox(height: 16),
+            const Text(
+              'Sumber data: BMKG / InaTEWS',
+              style: TextStyle(color: Colors.black45, fontSize: 11),
             ),
           ],
-          const SizedBox(height: 16),
-          const Text(
-            'Peta menunjukkan koordinat event dari API. Kedekatan gempa adalah estimasi, bukan kepastian bahaya.',
-            style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.45),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Sumber data: BMKG / InaTEWS',
-            style: TextStyle(color: Colors.black45, fontSize: 11),
-          ),
-        ],
+        ),
       ),
       bottomNavigationBar: isEarthquakeInUserArea(_event, _location)
           ? SafeArea(

@@ -40,6 +40,7 @@ class NotificationService {
       StreamController<Map<String, dynamic>>.broadcast();
   Map<String, dynamic>? _initialNotification;
   Timer? _alarmTimer;
+  int? _activeEarthquakeId;
 
   Stream<Map<String, dynamic>> get openedNotifications =>
       _openedNotifications.stream;
@@ -142,6 +143,7 @@ class NotificationService {
         title ?? data['title']?.toString() ?? _titleFor('earthquake_alert');
     final resolvedBody =
         body ?? data['body']?.toString() ?? _bodyFor('earthquake_alert', data);
+    _activeEarthquakeId = id;
     await _local.show(
       id: id,
       title: resolvedTitle,
@@ -164,7 +166,6 @@ class NotificationService {
           autoCancel: false,
           visibility: NotificationVisibility.public,
           ticker: 'Peringatan gempa',
-          additionalFlags: Int32List.fromList(const [4]),
         ),
       ),
       payload: jsonEncode(data),
@@ -213,12 +214,25 @@ class NotificationService {
     try {
       await _alarmChannel.invokeMethod<void>('startAlarm');
       _alarmTimer = Timer(_alarmDuration, () {
-        unawaited(stopEarthquakeAlarm());
+        unawaited(dismissEarthquakeAlert(_activeEarthquakeId));
       });
     } on MissingPluginException {
       // Alarm channel is Android-only.
     } on PlatformException {
       // The notification itself still remains visible.
+    }
+  }
+
+  Future<void> dismissEarthquakeAlert(int? eventId) async {
+    await stopEarthquakeAlarm();
+    final ids = <int>{?eventId, ?_activeEarthquakeId};
+    _activeEarthquakeId = null;
+    for (final id in ids) {
+      try {
+        await _local.cancel(id: id);
+      } catch (_) {
+        // The alarm is already stopped even if the tray item cannot be cleared.
+      }
     }
   }
 
@@ -384,7 +398,6 @@ Future<void> jagaraFirebaseBackgroundHandler(RemoteMessage message) async {
           fullScreenIntent: true,
           ongoing: true,
           autoCancel: false,
-          additionalFlags: Int32List.fromList(const [4]),
         ),
       ),
       payload: jsonEncode(data),

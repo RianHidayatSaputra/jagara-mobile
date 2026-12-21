@@ -71,9 +71,9 @@ class ApiClient {
       final response = await _client
           .send(request)
           .timeout(const Duration(seconds: 25));
-      final responseBytes = await response.stream
-          .toBytes()
-          .timeout(const Duration(seconds: 25));
+      final responseBytes = await response.stream.toBytes().timeout(
+        const Duration(seconds: 25),
+      );
       final decoded = responseBytes.isEmpty
           ? <String, dynamic>{}
           : await compute(_decodeJsonBytes, responseBytes);
@@ -129,8 +129,7 @@ class ApiClient {
         sessionExpired.add(null);
       }
       var message =
-          decoded['message']?.toString() ??
-          'Permintaan gagal ($statusCode).';
+          decoded['message']?.toString() ?? 'Permintaan gagal ($statusCode).';
       final errors = decoded['errors'];
       if (errors is Map) {
         final details = errors.entries

@@ -5,12 +5,12 @@ class PageScaffold extends StatelessWidget {
   const PageScaffold({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.children,
     this.topPadding = 24,
   });
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final List<Widget> children;
   final double topPadding;
 
@@ -20,7 +20,12 @@ class PageScaffold extends StatelessWidget {
     child: DefaultTextStyle.merge(
       style: const TextStyle(decoration: TextDecoration.none),
       child: ListView(
-        padding: EdgeInsets.fromLTRB(20, topPadding, 20, 28),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          topPadding,
+          20,
+          28 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Text(
             title,
@@ -30,15 +35,17 @@ class PageScaffold extends StatelessWidget {
               color: AppColors.ink,
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              color: Colors.black54,
-              fontSize: 14,
-              height: 1.35,
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 14,
+                height: 1.35,
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 22),
           ...children,
         ],

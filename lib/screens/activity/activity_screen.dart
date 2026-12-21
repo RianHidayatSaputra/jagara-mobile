@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
@@ -210,25 +211,23 @@ class _ActivityScreenState extends State<ActivityScreen> {
         ),
       ],
     ),
-    body: RefreshIndicator(
-      color: AppColors.forest,
-      onRefresh: _refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-        children: [
-          _ActivityEntrance(
-            child: _ActivityHero(running: _running, activityType: _activityType),
-          ),
-          const SizedBox(height: 16),
-          _summaryCard(),
-          const SizedBox(height: 16),
-          _trackerCard(),
-          const SizedBox(height: 12),
-          _sharingTile(),
-          const SizedBox(height: 21),
-          _historySection(),
-        ],
+    body: BottomSafeBody(
+      child: RefreshIndicator(
+        color: AppColors.forest,
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+          children: [
+            _summaryCard(),
+            const SizedBox(height: 16),
+            _trackerCard(),
+            const SizedBox(height: 12),
+            _sharingTile(),
+            const SizedBox(height: 21),
+            _historySection(),
+          ],
+        ),
       ),
     ),
   );
@@ -254,23 +253,35 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   color: const Color(0xFFE8F6F0),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(Icons.insights_rounded, color: AppColors.forest),
+                child: const Icon(
+                  Icons.insights_rounded,
+                  color: AppColors.forest,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Ringkasan aktivitas', style: TextStyle(fontWeight: FontWeight.w900)),
+                    Text(
+                      'Ringkasan aktivitas',
+                      style: TextStyle(fontWeight: FontWeight.w900),
+                    ),
                     SizedBox(height: 2),
-                    Text('Rekap dari akun Anda', style: TextStyle(color: Colors.black54, fontSize: 11)),
+                    Text(
+                      'Rekap dari akun Anda',
+                      style: TextStyle(color: Colors.black54, fontSize: 11),
+                    ),
                   ],
                 ),
               ),
               TextButton.icon(
                 onPressed: _loadingSummary ? null : _loadSummary,
                 icon: _loadingSummary
-                    ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox.square(
+                        dimension: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Icon(Icons.refresh_rounded, size: 16),
                 label: Text(data == null ? 'Muat' : 'Perbarui'),
               ),
@@ -295,10 +306,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
               runSpacing: 8,
               children: data.entries
                   .take(4)
-                  .map((entry) => _SummaryValue(
-                        label: _labelFor(entry.key),
-                        value: entry.value.toString(),
-                      ))
+                  .map(
+                    (entry) => _SummaryValue(
+                      label: _labelFor(entry.key),
+                      value: entry.value.toString(),
+                    ),
+                  )
                   .toList(),
             ),
         ],
@@ -309,9 +322,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
   String _labelFor(String key) => key
       .replaceAll('_', ' ')
       .split(' ')
-      .map((word) => word.isEmpty
-          ? word
-          : '${word[0].toUpperCase()}${word.substring(1)}')
+      .map(
+        (word) => word.isEmpty
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
+      )
       .join(' ');
 
   Widget _trackerCard() => Container(
@@ -344,7 +359,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Icon(
-                _activityType == 'run' ? Icons.directions_run_rounded : Icons.directions_walk_rounded,
+                _activityType == 'run'
+                    ? Icons.directions_run_rounded
+                    : Icons.directions_walk_rounded,
                 color: Colors.white,
               ),
             ),
@@ -355,18 +372,26 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 children: [
                   Text(
                     _running ? 'Sesi sedang berlangsung' : 'Siap bergerak?',
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _running ? 'GPS aktif merekam sesi' : 'Pilih aktivitas lalu mulai sesi',
-                    style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 11),
+                    _running
+                        ? 'GPS aktif merekam sesi'
+                        : 'Pilih aktivitas lalu mulai sesi',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .82),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
             ),
-            if (_running)
-              const _LiveBadge(),
+            if (_running) const _LiveBadge(),
           ],
         ),
         const SizedBox(height: 17),
@@ -386,7 +411,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   icon: Icons.timer_outlined,
                 ),
               ),
-              Container(width: 1, height: 42, color: Colors.white.withValues(alpha: .25)),
+              Container(
+                width: 1,
+                height: 42,
+                color: Colors.white.withValues(alpha: .25),
+              ),
               Expanded(
                 child: _TrackerMetric(
                   label: 'JARAK',
@@ -400,7 +429,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
         const SizedBox(height: 15),
         Row(
           children: [
-            const Text('Aktivitas', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            const Text(
+              'Aktivitas',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(width: 9),
             Expanded(
               child: Wrap(
@@ -433,9 +469,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
             icon: _saving
                 ? const SizedBox.square(
                     dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.forest),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.forest,
+                    ),
                   )
-                : Icon(_running ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                : Icon(
+                    _running ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                  ),
             label: Text(
               _saving
                   ? 'Menyimpan aktivitas…'
@@ -444,10 +485,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   : 'Mulai sesi',
             ),
             style: FilledButton.styleFrom(
-              foregroundColor: _running ? const Color(0xFFD63E4D) : AppColors.forest,
+              foregroundColor: _running
+                  ? const Color(0xFFD63E4D)
+                  : AppColors.forest,
               backgroundColor: Colors.white,
               minimumSize: const Size.fromHeight(49),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
               textStyle: const TextStyle(fontWeight: FontWeight.w900),
             ),
           ),
@@ -479,9 +524,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Berbagi dengan family', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+              Text(
+                'Berbagi dengan family',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+              ),
               SizedBox(height: 3),
-              Text('Izinkan family melihat total aktivitas.', style: TextStyle(color: Colors.black54, fontSize: 11)),
+              Text(
+                'Izinkan family melihat total aktivitas.',
+                style: TextStyle(color: Colors.black54, fontSize: 11),
+              ),
             ],
           ),
         ),
@@ -496,29 +547,58 @@ class _ActivityScreenState extends State<ActivityScreen> {
       Row(
         children: [
           const Expanded(
-            child: Text('Riwayat aktivitas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            child: Text(
+              'Riwayat aktivitas',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
           ),
           if (_historyRequested && !_loadingHistory && _historyError == null)
-            Text('${_history.length} sesi', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+            Text(
+              '${_history.length} sesi',
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
+            ),
           const SizedBox(width: 4),
           TextButton.icon(
             onPressed: _loadingHistory ? null : _loadHistory,
             icon: _loadingHistory
-                ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(_historyRequested ? Icons.refresh_rounded : Icons.history_rounded),
+                ? const SizedBox.square(
+                    dimension: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(
+                    _historyRequested
+                        ? Icons.refresh_rounded
+                        : Icons.history_rounded,
+                  ),
             label: Text(_historyRequested ? 'Muat ulang' : 'Lihat'),
           ),
         ],
       ),
       const SizedBox(height: 4),
       if (_loadingHistory)
-        const _InlineHint(icon: Icons.sync_rounded, color: AppColors.forest, text: 'Mengambil riwayat aktivitas…')
+        const _InlineHint(
+          icon: Icons.sync_rounded,
+          color: AppColors.forest,
+          text: 'Mengambil riwayat aktivitas…',
+        )
       else if (_historyError != null)
-        _InlineHint(icon: Icons.cloud_off_rounded, color: const Color(0xFFD36B50), text: _historyError!)
+        _InlineHint(
+          icon: Icons.cloud_off_rounded,
+          color: const Color(0xFFD36B50),
+          text: _historyError!,
+        )
       else if (!_historyRequested)
-        const _InlineHint(icon: Icons.history_rounded, color: Color(0xFF6A7C73), text: 'Riwayat dimuat saat Anda menekan Lihat.')
+        const _InlineHint(
+          icon: Icons.history_rounded,
+          color: Color(0xFF6A7C73),
+          text: 'Riwayat dimuat saat Anda menekan Lihat.',
+        )
       else if (_history.isEmpty)
-        const _InlineHint(icon: Icons.directions_walk_rounded, color: Color(0xFF6A7C73), text: 'Belum ada aktivitas yang tersimpan.')
+        const _InlineHint(
+          icon: Icons.directions_walk_rounded,
+          color: Color(0xFF6A7C73),
+          text: 'Belum ada aktivitas yang tersimpan.',
+        )
       else ...[
         for (final item in _history.take(20))
           if (item is Map<String, dynamic>) _ActivityHistoryCard(item: item),
@@ -549,9 +629,19 @@ class _SummaryValue extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.black54, fontSize: 10)),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.black54, fontSize: 10),
+        ),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w900, fontSize: 14)),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w900,
+            fontSize: 14,
+          ),
+        ),
       ],
     ),
   );
@@ -579,7 +669,10 @@ class _ActivityHistoryCard extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, progress, child) => Opacity(
         opacity: progress,
-        child: Transform.translate(offset: Offset(0, 12 * (1 - progress)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - progress)),
+          child: child,
+        ),
       ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 9),
@@ -594,23 +687,52 @@ class _ActivityHistoryCard extends StatelessWidget {
             Container(
               width: 43,
               height: 43,
-              decoration: BoxDecoration(color: accent.withValues(alpha: .11), borderRadius: BorderRadius.circular(14)),
-              child: Icon(isRun ? Icons.directions_run_rounded : Icons.directions_walk_rounded, color: accent),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: .11),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                isRun
+                    ? Icons.directions_run_rounded
+                    : Icons.directions_walk_rounded,
+                color: accent,
+              ),
             ),
             const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(isRun ? 'Lari' : type == 'walk' ? 'Jalan' : 'Aktivitas', style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.ink)),
+                  Text(
+                    isRun
+                        ? 'Lari'
+                        : type == 'walk'
+                        ? 'Jalan'
+                        : 'Aktivitas',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.ink,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    [distanceText, if (durationText != null) durationText].join(' · '),
+                    [
+                      distanceText,
+                      if (durationText != null) durationText,
+                    ].join(' · '),
                     style: const TextStyle(color: Colors.black54, fontSize: 11),
                   ),
                   if (date != null && date.isNotEmpty) ...[
                     const SizedBox(height: 3),
-                    Text(date, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.black45, fontSize: 10)),
+                    Text(
+                      date,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.black45,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -623,88 +745,12 @@ class _ActivityHistoryCard extends StatelessWidget {
   }
 }
 
-class _ActivityEntrance extends StatelessWidget {
-  const _ActivityEntrance({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 420),
-    curve: Curves.easeOutCubic,
-    builder: (context, progress, child) => Opacity(
-      opacity: progress,
-      child: Transform.translate(offset: Offset(0, 16 * (1 - progress)), child: child),
-    ),
-    child: child,
-  );
-}
-
-class _ActivityHero extends StatelessWidget {
-  const _ActivityHero({required this.running, required this.activityType});
-  final bool running;
-  final String activityType;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF5149B8), Color(0xFF7969D7), Color(0xFFA47CDF)],
-      ),
-      borderRadius: BorderRadius.circular(25),
-      boxShadow: [
-        BoxShadow(color: const Color(0xFF6757C7).withValues(alpha: .18), blurRadius: 19, offset: const Offset(0, 8)),
-      ],
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
-                child: const Text('GERAK SEHAT', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
-              ),
-              const SizedBox(height: 11),
-              Text(
-                running ? 'Terus bergerak!' : 'Ayo mulai bergerak.',
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                running
-                    ? 'Sesi ${activityType == 'run' ? 'lari' : 'jalan'} sedang direkam.'
-                    : 'Catat sesi lari atau jalan Anda dengan GPS.',
-                style: TextStyle(color: Colors.white.withValues(alpha: .86), fontSize: 12, height: 1.35),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: .75, end: 1),
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.easeOutBack,
-          builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .32))),
-            child: Icon(activityType == 'run' ? Icons.directions_run_rounded : Icons.directions_walk_rounded, color: Colors.white, size: 31),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class _TrackerMetric extends StatelessWidget {
-  const _TrackerMetric({required this.label, required this.value, required this.icon});
+  const _TrackerMetric({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
   final String label;
   final String value;
   final IconData icon;
@@ -719,14 +765,29 @@ class _TrackerMetric extends StatelessWidget {
           children: [
             Icon(icon, color: const Color(0xFFD0F4E3), size: 14),
             const SizedBox(width: 5),
-            Text(label, style: const TextStyle(color: Color(0xFFD0F4E3), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .8)),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFFD0F4E3),
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .8,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
         ),
       ],
     ),
@@ -734,7 +795,13 @@ class _TrackerMetric extends StatelessWidget {
 }
 
 class _ActivityChoice extends StatelessWidget {
-  const _ActivityChoice({required this.label, required this.icon, required this.selected, required this.enabled, required this.onTap});
+  const _ActivityChoice({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
   final String label;
   final IconData icon;
   final bool selected;
@@ -747,7 +814,9 @@ class _ActivityChoice extends StatelessWidget {
     decoration: BoxDecoration(
       color: selected ? Colors.white : Colors.white.withValues(alpha: .12),
       borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: Colors.white.withValues(alpha: selected ? .9 : .2)),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: selected ? .9 : .2),
+      ),
     ),
     child: Material(
       color: Colors.transparent,
@@ -760,9 +829,20 @@ class _ActivityChoice extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 15, color: selected ? AppColors.forest : Colors.white),
+              Icon(
+                icon,
+                size: 15,
+                color: selected ? AppColors.forest : Colors.white,
+              ),
               const SizedBox(width: 5),
-              Text(label, style: TextStyle(color: selected ? AppColors.forest : Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? AppColors.forest : Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
         ),
@@ -777,20 +857,35 @@ class _LiveBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .16),
+      borderRadius: BorderRadius.circular(20),
+    ),
     child: const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.circle, size: 7, color: Color(0xFFB9F28C)),
         SizedBox(width: 5),
-        Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .6)),
+        Text(
+          'LIVE',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 9,
+            fontWeight: FontWeight.w900,
+            letterSpacing: .6,
+          ),
+        ),
       ],
     ),
   );
 }
 
 class _InlineHint extends StatelessWidget {
-  const _InlineHint({required this.icon, required this.color, required this.text});
+  const _InlineHint({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
   final IconData icon;
   final Color color;
   final String text;
@@ -798,13 +893,21 @@ class _InlineHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: color.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .08),
+      borderRadius: BorderRadius.circular(14),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, color: color, size: 17),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: TextStyle(color: color, fontSize: 11, height: 1.4))),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: color, fontSize: 11, height: 1.4),
+          ),
+        ),
       ],
     ),
   );

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../services/api_client.dart';
 import '../../services/location_service.dart';
+import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
+import '../../widgets/bottom_safe_body.dart';
 import '../emergency/sos_detail_screen.dart';
 
 class SafetyConfirmationScreen extends StatefulWidget {
@@ -61,6 +63,7 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
   Future<void> _respond(String status) async {
     if (_sending) return;
     setState(() => _sending = true);
+    await NotificationService.instance.dismissEarthquakeAlert(_eventId);
     try {
       final body = <String, dynamic>{
         'earthquake_event_id': _eventId,
@@ -83,6 +86,8 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
         _status = ApiClient.dataOf(response);
         _error = null;
       });
+      await NotificationService.instance.dismissEarthquakeAlert(_eventId);
+      if (!mounted) return;
       showNotice(
         context,
         status == 'AMAN'
@@ -114,7 +119,9 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD9404D)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFD9404D),
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Kirim'),
           ),
@@ -167,7 +174,9 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
             child: const Text('Batal'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD9404D)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFD9404D),
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Kirim'),
           ),
@@ -193,77 +202,74 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-        children: [
-          _Entrance(
-            child: _SafetyHero(
-              region: region,
-              magnitude: widget.event['magnitude'],
-              date: (widget.event['datetime'] ?? widget.event['occurred_at'])
-                  ?.toString(),
+      body: BottomSafeBody(
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+          children: [
+            _Entrance(
+              child: _SafetyHero(
+                region: region,
+                magnitude: widget.event['magnitude'],
+                date: (widget.event['datetime'] ?? widget.event['occurred_at'])
+                    ?.toString(),
+              ),
             ),
-          ),
-          if (widget.event['match_type'] == 'epicenter_proximity') ...[
-            const SizedBox(height: 12),
+            if (widget.event['match_type'] == 'epicenter_proximity') ...[
+              const SizedBox(height: 12),
+              const _NoticeCard(
+                icon: Icons.info_outline_rounded,
+                color: Color(0xFF4C75CE),
+                text:
+                    'Lokasi dekat pusat gempa adalah estimasi, bukan kepastian bahaya.',
+              ),
+            ],
+            const SizedBox(height: 17),
+            _StatusCard(status: status, loading: _loading, error: _error),
+            const SizedBox(height: 20),
+            const Text(
+              'Bagaimana kondisi Anda?',
+              style: TextStyle(
+                color: AppColors.ink,
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 13),
+            _ResponseCard(
+              title: 'Saya AMAN',
+              subtitle: 'Kirim kabar bahwa Anda dalam kondisi aman.',
+              icon: Icons.check_circle_rounded,
+              color: const Color(0xFF158768),
+              tint: const Color(0xFFE3F5ED),
+              selected: status == 'AMAN',
+              loading: _sending,
+              onTap: _sending ? null : () => _respond('AMAN'),
+            ),
+            const SizedBox(height: 10),
+            _ResponseCard(
+              title: 'BUTUH BANTUAN',
+              subtitle: 'Beri tahu kontak darurat dan pengelola komunitas.',
+              icon: Icons.health_and_safety_rounded,
+              color: const Color(0xFFD9404D),
+              tint: const Color(0xFFFFECEC),
+              selected: isHelpNeeded,
+              loading: _sending,
+              onTap: _sending ? null : _confirmHelp,
+            ),
+            if (isHelpNeeded) ...[
+              const SizedBox(height: 12),
+              _SosActionCard(loading: _sendingSos, onTap: _sendEmergencyReport),
+            ],
+            const SizedBox(height: 18),
             const _NoticeCard(
-              icon: Icons.info_outline_rounded,
-              color: Color(0xFF4C75CE),
+              icon: Icons.hourglass_bottom_rounded,
+              color: Color(0xFF9872C8),
               text:
-                  'Lokasi dekat pusat gempa adalah estimasi, bukan kepastian bahaya.',
+                  'BELUM_MERESPONS adalah status sistem dan bukan bukti kecelakaan. Batas waktu konfirmasi mengikuti server.',
             ),
           ],
-          const SizedBox(height: 17),
-          _StatusCard(status: status, loading: _loading, error: _error),
-          const SizedBox(height: 20),
-          const Text(
-            'Bagaimana kondisi Anda?',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 19,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Pilih salah satu agar keluarga dan komunitas mengetahui keadaan Anda.',
-            style: TextStyle(color: Colors.black54, fontSize: 13, height: 1.4),
-          ),
-          const SizedBox(height: 13),
-          _ResponseCard(
-            title: 'Saya AMAN',
-            subtitle: 'Kirim kabar bahwa Anda dalam kondisi aman.',
-            icon: Icons.check_circle_rounded,
-            color: const Color(0xFF158768),
-            tint: const Color(0xFFE3F5ED),
-            selected: status == 'AMAN',
-            loading: _sending,
-            onTap: _sending ? null : () => _respond('AMAN'),
-          ),
-          const SizedBox(height: 10),
-          _ResponseCard(
-            title: 'BUTUH BANTUAN',
-            subtitle: 'Beri tahu kontak darurat dan pengelola komunitas.',
-            icon: Icons.health_and_safety_rounded,
-            color: const Color(0xFFD9404D),
-            tint: const Color(0xFFFFECEC),
-            selected: isHelpNeeded,
-            loading: _sending,
-            onTap: _sending ? null : _confirmHelp,
-          ),
-          if (isHelpNeeded) ...[
-            const SizedBox(height: 12),
-            _SosActionCard(loading: _sendingSos, onTap: _sendEmergencyReport),
-          ],
-          const SizedBox(height: 18),
-          const _NoticeCard(
-            icon: Icons.hourglass_bottom_rounded,
-            color: Color(0xFF9872C8),
-            text:
-                'BELUM_MERESPONS adalah status sistem dan bukan bukti kecelakaan. Batas waktu konfirmasi mengikuti server.',
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -305,7 +311,10 @@ class _SafetyHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .16),
                   borderRadius: BorderRadius.circular(20),
@@ -353,10 +362,8 @@ class _SafetyHero extends StatelessWidget {
             tween: Tween(begin: .75, end: 1),
             duration: const Duration(milliseconds: 600),
             curve: Curves.easeOutBack,
-            builder: (context, scale, child) => Transform.scale(
-              scale: scale,
-              child: child,
-            ),
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
             child: Container(
               width: 66,
               height: 66,

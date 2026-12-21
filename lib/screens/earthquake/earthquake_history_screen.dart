@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
+import '../../widgets/bottom_safe_body.dart';
 import 'earthquake_detail_screen.dart';
 
 class EarthquakeHistoryScreen extends StatefulWidget {
@@ -76,33 +77,35 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
         ),
       ],
     ),
-    body: RefreshIndicator(
-      color: AppColors.forest,
-      onRefresh: _load,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-        itemCount: _loading
-            ? 2
-            : _error != null
-            ? 2
-            : _items.isEmpty
-            ? 2
-            : _items.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) return _header();
-          if (_loading) return _loadingCard(index);
-          if (_error != null) return _errorCard();
-          if (_items.isEmpty) return _emptyCard();
-          final item = _items[index - 1];
-          if (item is! Map<String, dynamic>) return const SizedBox.shrink();
-          return _AnimatedEventCard(
-            key: ValueKey(item['id'] ?? index),
-            index: index - 1,
-            event: item,
-            onTap: () => _openEvent(item),
-          );
-        },
+    body: BottomSafeBody(
+      child: RefreshIndicator(
+        color: AppColors.forest,
+        onRefresh: _load,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+          itemCount: _loading
+              ? 2
+              : _error != null
+              ? 2
+              : _items.isEmpty
+              ? 2
+              : _items.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) return _header();
+            if (_loading) return _loadingCard(index);
+            if (_error != null) return _errorCard();
+            if (_items.isEmpty) return _emptyCard();
+            final item = _items[index - 1];
+            if (item is! Map<String, dynamic>) return const SizedBox.shrink();
+            return _AnimatedEventCard(
+              key: ValueKey(item['id'] ?? index),
+              index: index - 1,
+              event: item,
+              onTap: () => _openEvent(item),
+            );
+          },
+        ),
       ),
     ),
   );
@@ -131,26 +134,6 @@ class _EarthquakeHistoryScreenState extends State<EarthquakeHistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .17),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'PANTAU AKTIVITAS',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
               const Text(
                 'Info gempa\nterkini dan terdahulu',
                 style: TextStyle(

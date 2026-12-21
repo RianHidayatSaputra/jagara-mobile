@@ -96,7 +96,6 @@ class _AccountScreenState extends State<AccountScreen>
     onRefresh: _load,
     child: PageScaffold(
       title: 'Akun',
-      subtitle: 'Profil dan pengaturan keselamatan Anda.',
       children: [
         if (loading)
           const Center(
@@ -134,7 +133,6 @@ class _AccountScreenState extends State<AccountScreen>
         _AccountMenuTile(
           icon: Icons.contact_phone_rounded,
           title: 'Kontak darurat',
-          subtitle: 'Kelola orang yang dapat dihubungi',
           color: const Color(0xFFE64F60),
           onTap: () => Navigator.push(
             context,
@@ -144,7 +142,6 @@ class _AccountScreenState extends State<AccountScreen>
         _AccountMenuTile(
           icon: Icons.groups_2_rounded,
           title: 'Komunitas',
-          subtitle: 'Lihat ruang komunitas Anda',
           color: const Color(0xFF7166D8),
           onTap: () => Navigator.push(
             context,
@@ -154,7 +151,6 @@ class _AccountScreenState extends State<AccountScreen>
         _AccountMenuTile(
           icon: Icons.directions_walk_rounded,
           title: 'Gerak',
-          subtitle: 'Aktivitas dan kebugaran',
           color: const Color(0xFF248FBA),
           onTap: () => Navigator.push(
             context,
@@ -164,7 +160,6 @@ class _AccountScreenState extends State<AccountScreen>
         _AccountMenuTile(
           icon: Icons.password_rounded,
           title: 'Ganti password',
-          subtitle: 'Perbarui keamanan akun',
           color: const Color(0xFFCF8A2E),
           onTap: () => Navigator.push(
             context,
@@ -174,7 +169,6 @@ class _AccountScreenState extends State<AccountScreen>
         _AccountMenuTile(
           icon: Icons.science_outlined,
           title: 'Demo gempa',
-          subtitle: 'Uji alert dan konfirmasi kondisi',
           color: const Color(0xFF3D7A68),
           onTap: () => Navigator.push(
             context,
@@ -334,13 +328,11 @@ class _AccountMenuTile extends StatelessWidget {
   const _AccountMenuTile({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.color,
     required this.onTap,
   });
   final IconData icon;
   final String title;
-  final String subtitle;
   final Color color;
   final VoidCallback onTap;
 
@@ -368,22 +360,12 @@ class _AccountMenuTile extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(color: Colors.black54, fontSize: 11),
-                  ),
-                ],
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                ),
               ),
             ),
             const Icon(Icons.chevron_right_rounded, color: Colors.black38),

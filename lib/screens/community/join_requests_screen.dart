@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_client.dart';
 import '../../utils/notice.dart';
 import '../../widgets/api_data_card.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class JoinRequestsScreen extends StatefulWidget {
   const JoinRequestsScreen({super.key, required this.communityId});
@@ -89,46 +90,48 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen> {
       title: const Text('Antrean bergabung'),
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
     ),
-    body: loading
-        ? const Center(child: CircularProgressIndicator())
-        : error != null
-        ? Center(child: Text(error!))
-        : requests.isEmpty
-        ? const Center(child: Text('Tidak ada pengajuan menunggu.'))
-        : ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              for (final item in requests.whereType<Map<String, dynamic>>())
-                Card(
-                  color: Colors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ApiDataCard(data: item),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () => _decide(item['id'], true),
-                                child: const Text('Setujui'),
+    body: BottomSafeBody(
+      child: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+          ? Center(child: Text(error!))
+          : requests.isEmpty
+          ? const Center(child: Text('Tidak ada pengajuan menunggu.'))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final item in requests.whereType<Map<String, dynamic>>())
+                  Card(
+                    color: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ApiDataCard(data: item),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () => _decide(item['id'], true),
+                                  child: const Text('Setujui'),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => _decide(item['id'], false),
-                                child: const Text('Tolak'),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => _decide(item['id'], false),
+                                  child: const Text('Tolak'),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
+    ),
   );
 }

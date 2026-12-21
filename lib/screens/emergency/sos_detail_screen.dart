@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/bottom_safe_body.dart';
 
 class SosDetailScreen extends StatefulWidget {
   const SosDetailScreen({super.key, required this.id});
@@ -92,51 +93,56 @@ class _SosDetailScreenState extends State<SosDetailScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        color: const Color(0xFFD9404D),
-        onRefresh: _load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
-          children: [
-            if (_loading && _data == null)
-              const _StatusLoadingCard()
-            else if (_data == null)
-              _StatusErrorCard(message: _error ?? 'Status tidak tersedia.', onRetry: _load)
-            else ...[
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                child: _StatusHero(
-                  key: ValueKey(status),
-                  presentation: presentation,
-                  reportId: widget.id.toString(),
-                  active: isActive,
+      body: BottomSafeBody(
+        child: RefreshIndicator(
+          color: const Color(0xFFD9404D),
+          onRefresh: _load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+            children: [
+              if (_loading && _data == null)
+                const _StatusLoadingCard()
+              else if (_data == null)
+                _StatusErrorCard(
+                  message: _error ?? 'Status tidak tersedia.',
+                  onRetry: _load,
+                )
+              else ...[
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  child: _StatusHero(
+                    key: ValueKey(status),
+                    presentation: presentation,
+                    reportId: widget.id.toString(),
+                    active: isActive,
+                  ),
                 ),
-              ),
-              if (status == 'received' ||
-                  status == 'notifying' ||
-                  status == 'notified') ...[
+                if (status == 'received' ||
+                    status == 'notifying' ||
+                    status == 'notified') ...[
+                  const SizedBox(height: 15),
+                  _StatusProgress(status: status!),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  _StatusErrorCard(message: _error!, onRetry: _load),
+                ],
+                const SizedBox(height: 19),
+                const _SectionHeading(title: 'Ringkasan laporan'),
+                const SizedBox(height: 9),
+                _ReportInfoCard(data: _data!, fallbackId: widget.id.toString()),
                 const SizedBox(height: 15),
-                _StatusProgress(status: status!),
+                if (isActive) const _AutoRefreshNote(),
+                if (!isActive)
+                  OutlinedButton.icon(
+                    onPressed: _refreshing ? null : _load,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Perbarui status'),
+                  ),
               ],
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                _StatusErrorCard(message: _error!, onRetry: _load),
-              ],
-              const SizedBox(height: 19),
-              const _SectionHeading(title: 'Ringkasan laporan'),
-              const SizedBox(height: 9),
-              _ReportInfoCard(data: _data!, fallbackId: widget.id.toString()),
-              const SizedBox(height: 15),
-              if (isActive) const _AutoRefreshNote(),
-              if (!isActive)
-                OutlinedButton.icon(
-                  onPressed: _refreshing ? null : _load,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Perbarui status'),
-                ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -287,10 +293,8 @@ class _StatusHero extends StatelessWidget {
           tween: Tween(begin: .75, end: 1),
           duration: const Duration(milliseconds: 500),
           curve: Curves.easeOutBack,
-          builder: (context, scale, child) => Transform.scale(
-            scale: scale,
-            child: child,
-          ),
+          builder: (context, scale, child) =>
+              Transform.scale(scale: scale, child: child),
           child: Container(
             width: 62,
             height: 62,
@@ -373,8 +377,12 @@ class _StatusProgress extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      index < activeStep ? Icons.check_rounded : _stepIcon(index),
-                      color: index <= activeStep ? Colors.white : Colors.black38,
+                      index < activeStep
+                          ? Icons.check_rounded
+                          : _stepIcon(index),
+                      color: index <= activeStep
+                          ? Colors.white
+                          : Colors.black38,
                       size: 16,
                     ),
                   ),
@@ -432,7 +440,11 @@ class _ReportInfoCard extends StatelessWidget {
     final eventId = data['earthquake_event_id'];
     final latitude = data['latitude'];
     final longitude = data['longitude'];
-    fields.add(('Nomor laporan', '#${data['id'] ?? fallbackId}', Icons.tag_rounded));
+    fields.add((
+      'Nomor laporan',
+      '#${data['id'] ?? fallbackId}',
+      Icons.tag_rounded,
+    ));
     if (trigger != null && trigger.isNotEmpty) {
       fields.add(('Jenis laporan', _triggerLabel(trigger), Icons.sos_rounded));
     }
@@ -466,7 +478,11 @@ class _ReportInfoCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(fields[index].$3, color: const Color(0xFF7668D7), size: 18),
+                Icon(
+                  fields[index].$3,
+                  color: const Color(0xFF7668D7),
+                  size: 18,
+                ),
                 const SizedBox(width: 9),
                 SizedBox(
                   width: 92,
@@ -508,9 +524,16 @@ class _SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const Icon(Icons.receipt_long_rounded, color: Color(0xFFD9404D), size: 19),
+      const Icon(
+        Icons.receipt_long_rounded,
+        color: Color(0xFFD9404D),
+        size: 19,
+      ),
       const SizedBox(width: 7),
-      Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+      Text(
+        title,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+      ),
     ],
   );
 }
@@ -532,7 +555,11 @@ class _AutoRefreshNote extends StatelessWidget {
         Expanded(
           child: Text(
             'Status diperiksa otomatis selama laporan masih diproses.',
-            style: TextStyle(color: Color(0xFF3E619E), fontSize: 11, height: 1.35),
+            style: TextStyle(
+              color: Color(0xFF3E619E),
+              fontSize: 11,
+              height: 1.35,
+            ),
           ),
         ),
       ],
@@ -572,7 +599,11 @@ class _StatusErrorCard extends StatelessWidget {
       children: [
         const Icon(Icons.cloud_off_rounded, color: Color(0xFFD36B50), size: 29),
         const SizedBox(height: 8),
-        Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54, fontSize: 12)),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.black54, fontSize: 12),
+        ),
         const SizedBox(height: 9),
         OutlinedButton.icon(
           onPressed: onRetry,

@@ -130,7 +130,6 @@ class _EmergencyScreenState extends State<EmergencyScreen>
     onRefresh: _load,
     child: PageScaffold(
       title: 'SOS Darurat',
-      subtitle: 'Kirim sinyal bantuan dengan lokasi terkini Anda.',
       children: [
         Container(
           width: double.infinity,
@@ -186,12 +185,6 @@ class _EmergencyScreenState extends State<EmergencyScreen>
                   fontWeight: FontWeight.w900,
                   letterSpacing: -.3,
                 ),
-              ),
-              const SizedBox(height: 7),
-              const Text(
-                'Kirim laporan agar kontak darurat dapat mengetahui kondisi Anda.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFFFE9E6), height: 1.4),
               ),
               const SizedBox(height: 17),
               FilledButton.icon(
@@ -288,7 +281,9 @@ class _EmergencyScreenState extends State<EmergencyScreen>
                   if (id != null) {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => SosDetailScreen(id: id)),
+                      MaterialPageRoute(
+                        builder: (_) => SosDetailScreen(id: id),
+                      ),
                     );
                   }
                 },
@@ -537,7 +532,11 @@ class _HistoryMessage extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.black54, fontSize: 12, height: 1.4),
+          style: const TextStyle(
+            color: Colors.black54,
+            fontSize: 12,
+            height: 1.4,
+          ),
         ),
         if (actionLabel != null && onPressed != null) ...[
           const SizedBox(height: 10),
