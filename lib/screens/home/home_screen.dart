@@ -7,6 +7,7 @@ import '../../services/place_name.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/earthquake_area.dart';
+import '../../utils/safety_status.dart';
 import '../../widgets/brand_mark.dart';
 import '../activity/activity_screen.dart';
 import '../account/emergency_contacts_screen.dart';
@@ -31,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? air;
   Map<String, dynamic>? pending;
   Map<String, dynamic>? location;
+  String? safetyStatus;
   String? placeName;
   bool placeResolved = false;
   List<dynamic> contacts = const [];
@@ -104,8 +106,27 @@ class _HomeScreenState extends State<HomeScreen> {
         contacts = ApiClient.listOf(results[4] as Map<String, dynamic>);
         contactsLoaded = true;
       }
+      safetyStatus = null;
       loading = false;
     });
+    final eventId = earthquake?['earthquake_event_id'] ?? earthquake?['id'];
+    if (eventId != null) {
+      try {
+        final confirmation = await _api.get(
+          '/safety-confirmations',
+          query: {'earthquake_event_id': '$eventId'},
+        );
+        if (mounted) {
+          setState(() {
+            safetyStatus = ApiClient.dataOf(
+              confirmation,
+            )?['status']?.toString();
+          });
+        }
+      } on ApiException {
+        // The confirmation button stays available if the status cannot be loaded.
+      }
+    }
     final checkIn = pending;
     if (checkIn != null) {
       unawaited(NotificationService.instance.remindCheckIn(checkIn));
@@ -219,12 +240,12 @@ class _HomeScreenState extends State<HomeScreen> {
             event: earthquake!,
             onTap: () => _open(EarthquakeDetailScreen(event: earthquake!)),
           ),
-        if (isEarthquakeInUserArea(earthquake, location))
+        if (isEarthquakeInUserArea(earthquake, location) &&
+            !isSafetyChoiceLocked(safetyStatus))
           Padding(
             padding: const EdgeInsets.only(top: 9),
             child: OutlinedButton.icon(
-              onPressed: () =>
-                  _open(SafetyConfirmationScreen(event: earthquake!)),
+              onPressed: () => _openConfirmation(),
               icon: const Icon(Icons.verified_user_outlined),
               label: const Text('Konfirmasi kondisi saya'),
               style: OutlinedButton.styleFrom(
@@ -358,6 +379,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
+  Future<void> _openConfirmation() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SafetyConfirmationScreen(event: earthquake!),
+      ),
+    );
+    if (mounted) await _load();
+  }
 }
 
 class _HeroCard extends StatefulWidget {

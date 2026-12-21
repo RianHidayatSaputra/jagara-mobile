@@ -5,6 +5,7 @@ import '../../services/location_service.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/notice.dart';
+import '../../utils/safety_status.dart';
 import '../../widgets/bottom_safe_body.dart';
 import '../emergency/sos_detail_screen.dart';
 
@@ -61,7 +62,9 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
   }
 
   Future<void> _respond(String status) async {
-    if (_sending) return;
+    if (_sending || isSafetyChoiceLocked(_status?['status']?.toString())) {
+      return;
+    }
     setState(() => _sending = true);
     await NotificationService.instance.dismissEarthquakeAlert(_eventId);
     try {
@@ -94,6 +97,7 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
             ? 'Status aman tersimpan.'
             : 'Permintaan bantuan tersimpan. Kontak darurat akan dihubungi.',
       );
+      if (status == 'AMAN') Navigator.pop(context);
     } on ApiException catch (e) {
       if (mounted) showNotice(context, e.message);
     } catch (_) {
@@ -191,6 +195,7 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
     final region = (widget.event['region'] ?? 'Gempa terdeteksi').toString();
     final status = _status?['status']?.toString();
     final isHelpNeeded = status == 'BUTUH_BANTUAN';
+    final locked = isSafetyChoiceLocked(status);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -226,48 +231,50 @@ class _SafetyConfirmationScreenState extends State<SafetyConfirmationScreen> {
             ],
             const SizedBox(height: 17),
             _StatusCard(status: status, loading: _loading, error: _error),
-            const SizedBox(height: 20),
-            const Text(
-              'Bagaimana kondisi Anda?',
-              style: TextStyle(
-                color: AppColors.ink,
-                fontSize: 19,
-                fontWeight: FontWeight.w900,
+            if (!locked && !_loading) ...[
+              const SizedBox(height: 20),
+              const Text(
+                'Bagaimana kondisi Anda?',
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
-            ),
-            const SizedBox(height: 13),
-            _ResponseCard(
-              title: 'Saya AMAN',
-              subtitle: 'Kirim kabar bahwa Anda dalam kondisi aman.',
-              icon: Icons.check_circle_rounded,
-              color: const Color(0xFF158768),
-              tint: const Color(0xFFE3F5ED),
-              selected: status == 'AMAN',
-              loading: _sending,
-              onTap: _sending ? null : () => _respond('AMAN'),
-            ),
-            const SizedBox(height: 10),
-            _ResponseCard(
-              title: 'BUTUH BANTUAN',
-              subtitle: 'Beri tahu kontak darurat dan pengelola komunitas.',
-              icon: Icons.health_and_safety_rounded,
-              color: const Color(0xFFD9404D),
-              tint: const Color(0xFFFFECEC),
-              selected: isHelpNeeded,
-              loading: _sending,
-              onTap: _sending ? null : _confirmHelp,
-            ),
+              const SizedBox(height: 13),
+              _ResponseCard(
+                title: 'Saya AMAN',
+                subtitle: 'Kirim kabar bahwa Anda dalam kondisi aman.',
+                icon: Icons.check_circle_rounded,
+                color: const Color(0xFF158768),
+                tint: const Color(0xFFE3F5ED),
+                selected: false,
+                loading: _sending,
+                onTap: _sending ? null : () => _respond('AMAN'),
+              ),
+              const SizedBox(height: 10),
+              _ResponseCard(
+                title: 'BUTUH BANTUAN',
+                subtitle: 'Beri tahu kontak darurat dan pengelola komunitas.',
+                icon: Icons.health_and_safety_rounded,
+                color: const Color(0xFFD9404D),
+                tint: const Color(0xFFFFECEC),
+                selected: false,
+                loading: _sending,
+                onTap: _sending ? null : _confirmHelp,
+              ),
+              const SizedBox(height: 18),
+              const _NoticeCard(
+                icon: Icons.hourglass_bottom_rounded,
+                color: Color(0xFF9872C8),
+                text:
+                    'BELUM_MERESPONS adalah status sistem dan bukan bukti kecelakaan. Batas waktu konfirmasi mengikuti server.',
+              ),
+            ],
             if (isHelpNeeded) ...[
               const SizedBox(height: 12),
               _SosActionCard(loading: _sendingSos, onTap: _sendEmergencyReport),
             ],
-            const SizedBox(height: 18),
-            const _NoticeCard(
-              icon: Icons.hourglass_bottom_rounded,
-              color: Color(0xFF9872C8),
-              text:
-                  'BELUM_MERESPONS adalah status sistem dan bukan bukti kecelakaan. Batas waktu konfirmasi mengikuti server.',
-            ),
           ],
         ),
       ),
@@ -469,9 +476,7 @@ class _StatusCard extends StatelessWidget {
             const SizedBox.square(
               dimension: 17,
               child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            Icon(Icons.chevron_right_rounded, color: color),
+            ),
         ],
       ),
     );

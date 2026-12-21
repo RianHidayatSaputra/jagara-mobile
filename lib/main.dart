@@ -6,8 +6,14 @@ import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  FirebaseMessaging.onBackgroundMessage(jagaraFirebaseBackgroundHandler);
-  await NotificationService.instance.initialize();
+  try {
+    await Firebase.initializeApp().timeout(const Duration(seconds: 8));
+    FirebaseMessaging.onBackgroundMessage(jagaraFirebaseBackgroundHandler);
+    await NotificationService.instance.initialize().timeout(
+      const Duration(seconds: 8),
+    );
+  } catch (_) {
+    // The first screen must still open if Firebase or notifications stall.
+  }
   runApp(const JagaraApp());
 }

@@ -70,7 +70,10 @@ class NotificationService {
 
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
     FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteOpen);
-    final initialMessage = await _messaging.getInitialMessage();
+    final initialMessage = await _messaging.getInitialMessage().timeout(
+      const Duration(seconds: 4),
+      onTimeout: () => null,
+    );
     if (initialMessage != null) _initialNotification = initialMessage.data;
     final localLaunch = await _local.getNotificationAppLaunchDetails();
     final localPayload = localLaunch?.notificationResponse?.payload;
@@ -85,7 +88,6 @@ class NotificationService {
     // legacy token refresh stream instead of Firebase Installation IDs.
     // ignore: deprecated_member_use
     _messaging.onTokenRefresh.listen((_) => syncToken());
-    if (await _api.hasToken()) await registerDevice();
   }
 
   void _handleRemoteOpen(RemoteMessage message) {
@@ -94,13 +96,17 @@ class NotificationService {
   }
 
   Future<void> registerDevice() async {
-    final android = _local
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    await android?.requestNotificationsPermission();
-    await _messaging.requestPermission(alert: true, badge: true, sound: true);
-    await syncToken();
+    try {
+      final android = _local
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await android?.requestNotificationsPermission();
+      await _messaging.requestPermission(alert: true, badge: true, sound: true);
+      await syncToken();
+    } catch (_) {
+      // The app stays usable if notification permission or FCM is unavailable.
+    }
   }
 
   Future<void> removeCurrentDevice() async {
@@ -116,7 +122,10 @@ class NotificationService {
   Future<void> syncToken() async {
     // The JAGARA API expects the FCM registration token (not an installation ID).
     // ignore: deprecated_member_use
-    final token = await _messaging.getToken();
+    final token = await _messaging.getToken().timeout(
+      const Duration(seconds: 8),
+      onTimeout: () => null,
+    );
     if (token == null) return;
     try {
       await _api.post('/device-tokens', {

@@ -6,6 +6,7 @@ import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/earthquake_area.dart';
+import '../../utils/safety_status.dart';
 import '../../widgets/bottom_safe_body.dart';
 import '../safety/safety_confirmation_screen.dart';
 
@@ -20,6 +21,7 @@ class EarthquakeDetailScreen extends StatefulWidget {
 class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
   late Map<String, dynamic> _event = widget.event;
   Map<String, dynamic>? _location;
+  String? _safetyStatus;
   String? _error;
   bool _loading = true;
 
@@ -48,7 +50,35 @@ class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
     } on ApiException {
       // Confirmation stays hidden when the saved location cannot be loaded.
     }
+    final eventId = _event['earthquake_event_id'] ?? _event['id'] ?? id;
+    if (eventId != null) {
+      try {
+        final confirmation = await ApiClient().get(
+          '/safety-confirmations',
+          query: {'earthquake_event_id': '$eventId'},
+        );
+        if (mounted) {
+          setState(() {
+            _safetyStatus = ApiClient.dataOf(
+              confirmation,
+            )?['status']?.toString();
+          });
+        }
+      } on ApiException {
+        // The confirmation button stays available if the status cannot be loaded.
+      }
+    }
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _openConfirmation() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SafetyConfirmationScreen(event: _event),
+      ),
+    );
+    if (mounted) await _load();
   }
 
   @override
@@ -166,16 +196,13 @@ class _EarthquakeDetailScreenState extends State<EarthquakeDetailScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: isEarthquakeInUserArea(_event, _location)
+      bottomNavigationBar:
+          isEarthquakeInUserArea(_event, _location) &&
+              !isSafetyChoiceLocked(_safetyStatus)
           ? SafeArea(
               minimum: const EdgeInsets.fromLTRB(18, 10, 18, 14),
               child: FilledButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SafetyConfirmationScreen(event: _event),
-                  ),
-                ),
+                onPressed: _openConfirmation,
                 icon: const Icon(Icons.shield_rounded),
                 label: const Text('Konfirmasi AMAN / BUTUH BANTUAN'),
                 style: FilledButton.styleFrom(

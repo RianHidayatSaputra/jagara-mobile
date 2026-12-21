@@ -21,7 +21,9 @@ class _SessionGateState extends State<SessionGate> {
 
   Future<bool> _checkSession() async {
     final started = DateTime.now();
-    final signedIn = await _resolveSession();
+    final signedIn = await _resolveSession().timeout(
+      const Duration(seconds: 12),
+    );
     final elapsed = DateTime.now().difference(started);
     const minimum = Duration(milliseconds: 900);
     if (elapsed < minimum) {
@@ -31,7 +33,8 @@ class _SessionGateState extends State<SessionGate> {
   }
 
   Future<bool> _resolveSession() async {
-    if (!await _api.hasToken()) return false;
+    final hasToken = await _api.hasToken().timeout(const Duration(seconds: 5));
+    if (!hasToken) return false;
     try {
       await _api.get('/auth/me');
       return true;

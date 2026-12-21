@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../services/api_client.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/activity_distance.dart';
 import '../../utils/notice.dart';
 import '../../widgets/bottom_safe_body.dart';
 
@@ -22,7 +24,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Timer? _clock;
   DateTime? _startedAt;
   DateTime? _endedAt;
-  Position? _previous;
+  ActivityDistanceTracker? _tracker;
   Duration _elapsed = Duration.zero;
   double _distanceM = 0;
   String _activityType = 'run';
@@ -95,30 +97,39 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   Future<void> _start() async {
     try {
-      final first = await LocationService.instance.currentPosition();
+      await LocationService.instance.currentPosition();
       if (!mounted) return;
       final startedAt = DateTime.now();
       _startedAt = startedAt;
       _endedAt = null;
-      _previous = first;
+      _tracker = ActivityDistanceTracker(
+        maxSpeedMps: ActivityDistanceTracker.maxSpeedFor(_activityType),
+        distanceBetween: Geolocator.distanceBetween,
+      );
       _distanceM = 0;
       _elapsed = Duration.zero;
-      const settings = LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 3,
-      );
+      final settings = defaultTargetPlatform == TargetPlatform.android
+          ? AndroidSettings(
+              accuracy: LocationAccuracy.bestForNavigation,
+              distanceFilter: 0,
+              intervalDuration: const Duration(seconds: 1),
+            )
+          : const LocationSettings(
+              accuracy: LocationAccuracy.best,
+              distanceFilter: 0,
+            );
       _positions = Geolocator.getPositionStream(locationSettings: settings)
           .listen(
             (position) {
-              if (_previous case final previous?) {
-                _distanceM += Geolocator.distanceBetween(
-                  previous.latitude,
-                  previous.longitude,
-                  position.latitude,
-                  position.longitude,
-                );
-              }
-              _previous = position;
+              final tracker = _tracker;
+              if (tracker == null) return;
+              tracker.add(
+                latitude: position.latitude,
+                longitude: position.longitude,
+                accuracyM: position.accuracy,
+                recordedAt: position.timestamp,
+              );
+              _distanceM = tracker.distanceM;
               if (mounted) setState(() {});
             },
             onError: (Object error) {
@@ -148,6 +159,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     _positions = null;
     _clock?.cancel();
     _clock = null;
+    _tracker = null;
     if (!mounted) return;
     setState(() {
       _running = false;
