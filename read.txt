@@ -1,0 +1,242 @@
+NASKAH DUBBING JAGARA
+Untuk rekaman suara yang ditempel ke rekaman layar, lalu diunggah ke YouTube.
+
+Tema utama video ini kesehatan dan kebugaran.
+Gempa tetap dibahas, tetapi sebagai fitur tambahan, bukan pembuka dan bukan bagian terpanjang.
+
+Cara pakai
+- Rekam layar HP dulu, tanpa suara narasi.
+- Rekam suara belakangan, mengikuti bagian NARASI.
+- Tulisan GAMBAR hanya arahan edit. Jangan dibacakan.
+- Jeda sebentar di setiap baris kosong.
+- Nama JAGARA dibaca: ja-ga-ra.
+- BMKG dibaca: be-em-ka-ge, atau Badan Meteorologi.
+
+Siapkan rekaman layar dengan urutan yang sama seperti naskah ini.
+Akun sudah login sebelum bagian beranda.
+Kontak darurat sudah terisi.
+Jangan menekan kirim SOS di rekaman, kecuali memang ingin menunjukkan laporan sungguhan.
+Kalau simulasi gempa tidak bisa dijalankan, potong bagian simulasi dari video. Bagian narasi gempa yang singkat tetap bisa dipakai di atas tampilan beranda atau detail gempa.
+
+Perkiraan durasi narasi: 6 sampai 8 menit.
+
+------------------------------------------------------------
+
+GAMBAR
+Layar awal aplikasi. Ikon JAGARA muncul sebentar, lalu halaman masuk.
+
+NARASI
+Menjaga kesehatan sering dimulai dari hal yang sederhana.
+Tahu kondisi tubuh hari ini.
+Tahu udara di sekitar.
+Dan tetap bergerak, sedikit demi sedikit.
+
+Aplikasi ini namanya JAGARA.
+JAGARA artinya jaga kesehatan dan kebugaran raga.
+
+Di dalamnya ada pantauan kondisi harian, kualitas udara, tempat layanan kesehatan, dan catatan jalan atau lari.
+Ada juga fitur tambahan untuk keadaan darurat, termasuk kabar gempa.
+Bagian itu tetap penting, tetapi inti aplikasinya adalah menjaga raga.
+
+Di halaman depannya tertulis: jaga raga, jaga warga.
+
+------------------------------------------------------------
+
+GAMBAR
+Halaman masuk. Tunjukkan kolom nomor HP dan password.
+Kalau sempat, tampilkan juga halaman daftar sebentar, lalu kembali dan masuk dengan akun yang sudah ada.
+
+NARASI
+Untuk masuk, yang dipakai nomor HP dan password.
+Bukan email.
+
+Kalau belum punya akun, pilih Daftar.
+Isi nama, nomor HP, dan password.
+
+Setelah itu, aplikasi mengirim kode otp ke WhatsApp nomor tersebut.
+Kode itu diketik di aplikasi, untuk memastikan nomor HP-nya benar-benar milik orang yang mendaftar.
+Jadi nomor yang dipakai harus nomor aktif, dan WhatsApp di nomor itu harus bisa dibuka.
+
+Setelah berhasil masuk, kita sampai di halaman utama.
+
+------------------------------------------------------------
+
+GAMBAR
+Beranda. Tunjukkan lokasi, kualitas udara, lalu pintasan Gerak dan Faskes.
+Gempa di beranda cukup terlihat sebentar, jangan ditahan lama.
+
+NARASI
+Ini beranda JAGARA.
+
+Di bagian atas ada lokasi pengguna.
+Yang tampil nama tempatnya, seperti kelurahan dan kecamatan.
+Jadi tidak perlu membaca angka koordinat.
+
+Di ringkasan, salah satu yang langsung terlihat adalah kualitas udara di sekitar lokasi.
+Ini membantu pengguna melihat apakah kondisi udara hari itu masih nyaman untuk beraktivitas.
+
+Di bawah ada jalan pintas.
+Gerak, untuk mencatat jalan atau lari.
+Faskes, untuk mencari tempat layanan kesehatan terdekat.
+Dan Komunitas, untuk melihat kelompok warga.
+
+Informasi gempa juga ada di beranda.
+Itu fitur tambahan, dan nanti saya tunjukkan sebentar di bagian akhir.
+
+------------------------------------------------------------
+
+GAMBAR
+Buka tab Pantau.
+Kalau ada pertanyaan harian, tunjukkan pilihan jawabannya.
+Kalau tidak ada pertanyaan, tetap tampilkan layarnya sebentar.
+
+NARASI
+Bagian pertama yang paling dekat dengan kesehatan harian ada di tab Pantau.
+
+Di sini pengguna mendapat pertanyaan kondisi setiap hari.
+Biasanya muncul pada pagi hari.
+Kira-kira begini: apakah kondisi Anda baik hari ini?
+
+Jawabannya hanya ya atau tidak.
+Ya berarti kondisinya baik.
+Tidak berarti kabar itu perlu diteruskan ke kontak darurat.
+
+Kalau belum ada pertanyaan yang harus dijawab, layar ini bisa kosong.
+Itu bukan error.
+Artinya belum waktunya, atau pertanyaan hari itu sudah dijawab.
+
+------------------------------------------------------------
+
+GAMBAR
+Buka tab Sehat.
+Tunjukkan kualitas udara, lalu daftar faskes.
+Kalau bisa, buka satu detail faskes sebentar.
+
+NARASI
+Tab Sehat menampilkan kualitas udara di sekitar lokasi pengguna.
+
+Angkanya bisa sedikit berbeda dari aplikasi cuaca lain.
+Penyebabnya, cara penilaian udara tidak selalu memakai skala yang sama.
+Lokasi yang dipakai tetap lokasi pengguna saat itu.
+
+Di bawahnya ada tempat layanan kesehatan terdekat.
+Pengguna bisa mencari rumah sakit, klinik, puskesmas, atau layanan lainnya.
+Jadi kalau tubuh sedang tidak enak, tempat periksanya bisa dicari dari aplikasi yang sama.
+
+------------------------------------------------------------
+
+GAMBAR
+Buka menu Gerak.
+Pilih jalan atau lari, lalu mulai sesi.
+Diam sebentar dan tunjukkan jarak masih nol.
+Berjalan beberapa langkah sampai jarak bertambah.
+Tekan selesai dan simpan.
+Tunjukkan juga pilihan berbagi ke family.
+
+NARASI
+Untuk kebugaran, ada menu Gerak.
+Di sini pengguna mencatat jalan atau lari.
+
+Pilih dulu jenis kegiatannya, lalu mulai sesi.
+
+Di awal, HP masih diam.
+Jaraknya tetap nol.
+Kadang titik lokasi bergeser sedikit walaupun orangnya tidak berjalan.
+Pergeseran seperti itu tidak dihitung.
+
+Setelah mulai berjalan, jaraknya baru bertambah.
+Kalau sudah selesai, sesi disimpan dan masuk ke riwayat.
+
+Ada juga pilihan berbagi ke family.
+Awalnya pilihan ini mati.
+Kalau dinyalakan, family bisa melihat total jarak aktivitas pengguna.
+
+------------------------------------------------------------
+
+GAMBAR
+Buka tab Akun sebentar, tunjukkan menu yang berkaitan dengan kesehatan dan kontak.
+Lalu buka tab Darurat.
+Tunjukkan tombol kirim dan riwayat laporan.
+Jangan tekan kirim.
+
+NARASI
+Selain menjaga kebiasaan sehat, JAGARA juga menyimpan kontak darurat.
+Kontak ini diisi dari tab Akun.
+
+Kalau pengguna perlu meminta bantuan saat itu juga, ada tab Darurat.
+Dari sini pengguna bisa mengirim laporan SOS, supaya kontak darurat tahu kondisi dan lokasinya.
+
+Di video ini tombol kirim tidak ditekan.
+Kalau ditekan, kontak darurat benar-benar akan dihubungi.
+
+------------------------------------------------------------
+
+GAMBAR
+Tunjukkan informasi gempa di beranda atau detail gempa.
+Kalau simulasi bisa dijalankan, buka Akun, pilih Demo gempa, buat simulasi, lalu buka konfirmasi dan tekan Saya AMAN.
+Kalau simulasi tidak bisa, cukup tampilkan informasi gempa dan halaman konfirmasi tanpa menekan pilihan.
+
+NARASI
+Ada satu fitur tambahan yang tetap perlu disebut, yaitu gempa.
+
+Kalau ada gempa di area pengguna, aplikasi bisa mengirim peringatan.
+Setelah itu pengguna diminta memberi kabar: aman, atau butuh bantuan.
+
+Untuk latihan, ada Demo gempa di menu Akun.
+Itu simulasi, bukan gempa asli, dan bukan peringatan resmi dari BMKG.
+
+Kalau pengguna sudah memilih kondisinya, pilihan itu tidak bisa diubah lagi.
+Yang belum menjawab dicatat sebagai belum merespons.
+Artinya belum sempat memberi kabar, bukan berarti sudah celaka.
+
+Fitur ini bukan inti harian aplikasinya.
+Tetapi saat kejadian seperti itu datang, kabar kondisi tetap penting, termasuk untuk orang yang sedang menjaga kesehatan keluarganya.
+
+------------------------------------------------------------
+
+GAMBAR
+Buka tab Akun, lalu buka Komunitas sebentar jika isinya sudah ada.
+
+NARASI
+Komunitas dibuka dari tab Akun.
+Gabung kelompok tidak dipaksa di halaman awal.
+
+Lewat komunitas, kabar kondisi warga bisa dilihat bersama, termasuk setelah ada kejadian darurat.
+Yang belum menjawab tetap dicatat sebagai belum menjawab.
+
+------------------------------------------------------------
+
+GAMBAR
+Kembali ke beranda, lalu tahan sebentar di nama JAGARA.
+
+NARASI
+Jadi inti JAGARA adalah menjaga kesehatan dan kebugaran raga.
+
+Lewat pantauan kondisi harian.
+Lewat kualitas udara dan tempat layanan kesehatan.
+Dan lewat catatan jalan atau lari.
+
+Di samping itu, aplikasi ini juga menyiapkan kabar darurat, termasuk gempa.
+Supaya keluarga tidak hanya tahu soal aktivitas, tetapi juga bisa mendapat kabar saat seseorang aman atau butuh bantuan.
+
+JAGARA.
+Jaga raga. Jaga warga.
+
+------------------------------------------------------------
+
+CATATAN EDIT
+- Potong bagian loading yang terlalu lama.
+- Bagian kesehatan, udara, faskes, dan gerak diberi porsi layar lebih panjang daripada bagian gempa.
+- Kalau notifikasi gempa dibunyikan, biarkan suara aslinya sebentar, lalu kecilkan saat narasi masuk lagi.
+- Jangan menutupi teks penting di layar dengan subtitle yang terlalu besar.
+- Kalau satu bagian rekaman gagal, rekam ulang bagian itu saja.
+
+SARAN JUDUL YOUTUBE
+JAGARA: Pantau Kesehatan, Kebugaran, dan Kondisi Harian
+
+SARAN DESKRIPSI
+JAGARA membantu pengguna menjaga kesehatan dan kebugaran raga.
+Di dalamnya ada pantauan kondisi harian, kualitas udara, tempat layanan kesehatan terdekat, serta catatan jalan atau lari.
+Sebagai fitur tambahan, aplikasi ini juga bisa mengirim kabar saat ada gempa di area pengguna, agar keluarga tahu apakah seseorang aman atau butuh bantuan.
+
+Jaga raga. Jaga warga.

@@ -7,6 +7,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import 'api_client.dart';
 
@@ -17,6 +19,7 @@ const _smallIcon = 'ic_stat_jagara';
 const _alarmChannel = MethodChannel('jagara/alarm');
 const _alarmDuration = Duration(seconds: 45);
 const _checkInNoticeKey = 'jagara_notified_check_in';
+const _checkInScheduleId = 90900;
 
 final Int64List earthquakeVibration = Int64List.fromList([
   0,
@@ -52,6 +55,7 @@ class NotificationService {
   }
 
   Future<void> initialize() async {
+    tzdata.initializeTimeZones();
     const androidInit = AndroidInitializationSettings(_smallIcon);
     await _local.initialize(
       settings: const InitializationSettings(android: androidInit),
@@ -104,9 +108,86 @@ class NotificationService {
       await android?.requestNotificationsPermission();
       await _messaging.requestPermission(alert: true, badge: true, sound: true);
       await syncToken();
+      await syncCheckInReminder();
     } catch (_) {
       // The app stays usable if notification permission or FCM is unavailable.
     }
+  }
+
+  Future<void> syncCheckInReminder() async {
+    if (!await _api.hasToken()) return;
+    try {
+      final settingsResponse = await _api.get('/check-ins/settings');
+      final settings = ApiClient.dataOf(settingsResponse);
+      final enabled =
+          settings?['enabled'] == true && settings?['global_enabled'] != false;
+      if (!enabled) {
+        await _local.cancel(id: _checkInScheduleId);
+        await clearCheckInReminder();
+        return;
+      }
+      await scheduleDailyCheckInReminder(
+        (settings?['time'] ?? '08:00').toString(),
+        timezoneName: (settings?['timezone'] ?? 'Asia/Jakarta').toString(),
+      );
+      final pendingResponse = await _api.get('/check-ins/pending');
+      final pending = ApiClient.dataOf(pendingResponse);
+      if (pending != null) {
+        await remindCheckIn(pending);
+      } else {
+        await clearCheckInReminder();
+      }
+    } catch (_) {
+      // The next app open retries the check-in reminder.
+    }
+  }
+
+  Future<void> scheduleDailyCheckInReminder(
+    String time, {
+    String timezoneName = 'Asia/Jakarta',
+  }) async {
+    final parts = time.split(':');
+    final hour = int.tryParse(parts.first) ?? 8;
+    final minute = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    final location = tz.getLocation(
+      timezoneName.isEmpty ? 'Asia/Jakarta' : timezoneName,
+    );
+    final now = tz.TZDateTime.now(location);
+    var scheduled = tz.TZDateTime(
+      location,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    await _ensureChannels(_local);
+    await _local.zonedSchedule(
+      id: _checkInScheduleId,
+      title: 'Pantau kondisi',
+      body: 'Saatnya menjawab pantauan kondisi hari ini.',
+      scheduledDate: scheduled,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          checkInChannelId,
+          'Pantau kondisi',
+          channelDescription: 'Pengingat check-in kondisi harian',
+          icon: _smallIcon,
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          playSound: true,
+          enableVibration: true,
+          visibility: NotificationVisibility.public,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: jsonEncode({'type': 'check_in_prompt'}),
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
   }
 
   Future<void> removeCurrentDevice() async {
@@ -185,14 +266,25 @@ class NotificationService {
   Future<void> remindCheckIn(Map<String, dynamic> pending) async {
     final id = int.tryParse('${pending['id'] ?? ''}');
     if (id == null) return;
-    final already = await _storage.read(key: _checkInNoticeKey);
-    if (already == '$id') return;
+    final android = _local
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final allowed = await android?.areNotificationsEnabled() ?? true;
+    if (!allowed) return;
+    final noticeId = 91000 + (id % 1000);
+    try {
+      final active = await _local.getActiveNotifications();
+      if (active.any((item) => item.id == noticeId)) return;
+    } catch (_) {
+      // Show the reminder if the tray state cannot be read.
+    }
     await _ensureChannels(_local);
     final question =
         (pending['question'] ?? 'Apakah kondisi Anda baik hari ini?')
             .toString();
     await _local.show(
-      id: 91000 + (id % 1000),
+      id: noticeId,
       title: 'Pantau kondisi',
       body: question,
       notificationDetails: const NotificationDetails(
@@ -216,6 +308,15 @@ class NotificationService {
       }),
     );
     await _storage.write(key: _checkInNoticeKey, value: '$id');
+  }
+
+  Future<void> clearCheckInReminder() async {
+    final stored = await _storage.read(key: _checkInNoticeKey);
+    final id = int.tryParse(stored ?? '');
+    if (id != null) {
+      await _local.cancel(id: 91000 + (id % 1000));
+    }
+    await _storage.delete(key: _checkInNoticeKey);
   }
 
   Future<void> startEarthquakeAlarm() async {

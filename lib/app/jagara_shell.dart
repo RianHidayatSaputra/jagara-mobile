@@ -59,7 +59,10 @@ class _JagaraShellState extends State<JagaraShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshLocation();
+    if (state == AppLifecycleState.resumed) {
+      _refreshLocation();
+      unawaited(NotificationService.instance.registerDevice());
+    }
   }
 
   Future<void> _refreshLocation() async {

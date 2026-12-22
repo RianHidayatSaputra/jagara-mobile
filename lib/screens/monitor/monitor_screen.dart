@@ -115,6 +115,7 @@ class _MonitorScreenState extends State<MonitorScreen>
       await _api.post('/check-ins/$id/respond', body, authenticated: true);
       if (!mounted) return;
       setState(() => pending = null);
+      unawaited(NotificationService.instance.syncCheckInReminder());
       showNotice(
         context,
         answer == 'YA'

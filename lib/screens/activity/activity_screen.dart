@@ -128,6 +128,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 longitude: position.longitude,
                 accuracyM: position.accuracy,
                 recordedAt: position.timestamp,
+                speedMps: position.speed,
+                speedAccuracyMps: position.speedAccuracy,
               );
               _distanceM = tracker.distanceM;
               if (mounted) setState(() {});
@@ -204,6 +206,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
       showNotice(context, 'Pengaturan berbagi gagal disimpan.');
     }
   }
+
+  String _distanceText(double meters) => meters < 1000
+      ? '${meters.round()} m'
+      : '${(meters / 1000).toStringAsFixed(2)} km';
 
   String _clockText(Duration value) =>
       '${value.inHours.toString().padLeft(2, '0')}:${(value.inMinutes % 60).toString().padLeft(2, '0')}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
@@ -431,7 +437,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               Expanded(
                 child: _TrackerMetric(
                   label: 'JARAK',
-                  value: '${(_distanceM / 1000).toStringAsFixed(2)} km',
+                  value: _distanceText(_distanceM),
                   icon: Icons.route_rounded,
                 ),
               ),
@@ -670,7 +676,9 @@ class _ActivityHistoryCard extends StatelessWidget {
     final accent = isRun ? const Color(0xFF7068D5) : const Color(0xFF2497A2);
     final distance = item['distance_m'];
     final distanceText = distance is num
-        ? '${(distance / 1000).toStringAsFixed(2)} km'
+        ? distance < 1000
+              ? '${distance.round()} m'
+              : '${(distance / 1000).toStringAsFixed(2)} km'
         : 'Jarak tidak tersedia';
     final seconds = item['duration_seconds'];
     final durationText = seconds is num ? '${seconds ~/ 60} menit' : null;
