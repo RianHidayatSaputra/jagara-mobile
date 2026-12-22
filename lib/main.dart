@@ -11,11 +11,15 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp().timeout(const Duration(seconds: 8));
     FirebaseMessaging.onBackgroundMessage(jagaraFirebaseBackgroundHandler);
+  } catch (_) {
+    // The first screen must still open if Firebase stalls.
+  }
+  try {
     await NotificationService.instance.initialize().timeout(
       const Duration(seconds: 8),
     );
   } catch (_) {
-    // The first screen must still open if Firebase or notifications stall.
+    // Check-in reminders retry notification setup after login.
   }
   runApp(const JagaraApp());
 }

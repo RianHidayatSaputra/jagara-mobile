@@ -13,13 +13,16 @@ import 'package:timezone/timezone.dart' as tz;
 import 'api_client.dart';
 
 const earthquakeChannelId = 'jagara_earthquake_v1';
-const checkInChannelId = 'jagara_check_in_v1';
+const checkInChannelId = 'jagara_check_in_v2';
+const checkInChannelLegacyId = 'jagara_check_in_v1';
 const defaultChannelId = 'selamet_default_v1';
 const _smallIcon = 'ic_stat_jagara';
 const _alarmChannel = MethodChannel('jagara/alarm');
 const _alarmDuration = Duration(seconds: 45);
 const _checkInNoticeKey = 'jagara_notified_check_in';
+const _checkInDoneKey = 'jagara_check_in_done_date';
 const _checkInScheduleId = 90900;
+const _checkInFallbackId = 90901;
 
 final Int64List earthquakeVibration = Int64List.fromList([
   0,
@@ -44,6 +47,8 @@ class NotificationService {
   Map<String, dynamic>? _initialNotification;
   Timer? _alarmTimer;
   int? _activeEarthquakeId;
+  Future<void>? _initializing;
+  bool _ready = false;
 
   Stream<Map<String, dynamic>> get openedNotifications =>
       _openedNotifications.stream;
@@ -54,7 +59,14 @@ class NotificationService {
     return value;
   }
 
-  Future<void> initialize() async {
+  Future<void> initialize() {
+    if (_ready) return Future<void>.value();
+    return _initializing ??= _initialize().whenComplete(() {
+      if (!_ready) _initializing = null;
+    });
+  }
+
+  Future<void> _initialize() async {
     tzdata.initializeTimeZones();
     const androidInit = AndroidInitializationSettings(_smallIcon);
     await _local.initialize(
@@ -71,14 +83,6 @@ class NotificationService {
       },
     );
     await _ensureChannels(_local);
-
-    FirebaseMessaging.onMessage.listen(_showForegroundNotification);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteOpen);
-    final initialMessage = await _messaging.getInitialMessage().timeout(
-      const Duration(seconds: 4),
-      onTimeout: () => null,
-    );
-    if (initialMessage != null) _initialNotification = initialMessage.data;
     final localLaunch = await _local.getNotificationAppLaunchDetails();
     final localPayload = localLaunch?.notificationResponse?.payload;
     if (localLaunch?.didNotificationLaunchApp == true && localPayload != null) {
@@ -88,10 +92,23 @@ class NotificationService {
         // Ignore an invalid notification payload.
       }
     }
-    // The API contract requires an FCM registration token, so keep using the
-    // legacy token refresh stream instead of Firebase Installation IDs.
-    // ignore: deprecated_member_use
-    _messaging.onTokenRefresh.listen((_) => syncToken());
+    _ready = true;
+
+    try {
+      FirebaseMessaging.onMessage.listen(_showForegroundNotification);
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteOpen);
+      final initialMessage = await _messaging.getInitialMessage().timeout(
+        const Duration(seconds: 4),
+        onTimeout: () => null,
+      );
+      if (initialMessage != null) _initialNotification = initialMessage.data;
+      // The API contract requires an FCM registration token, so keep using the
+      // legacy token refresh stream instead of Firebase Installation IDs.
+      // ignore: deprecated_member_use
+      _messaging.onTokenRefresh.listen((_) => syncToken());
+    } catch (_) {
+      // Local check-in reminders still work if Firebase messaging is unavailable.
+    }
   }
 
   void _handleRemoteOpen(RemoteMessage message) {
@@ -101,22 +118,28 @@ class NotificationService {
 
   Future<void> registerDevice() async {
     try {
+      await initialize();
       final android = _local
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
       await android?.requestNotificationsPermission();
-      await _messaging.requestPermission(alert: true, badge: true, sound: true);
-      await syncToken();
+      try {
+        await _messaging.requestPermission(alert: true, badge: true, sound: true);
+        await syncToken();
+      } catch (_) {
+        // Check-in reminder does not depend on the Firebase token.
+      }
       await syncCheckInReminder();
     } catch (_) {
-      // The app stays usable if notification permission or FCM is unavailable.
+      // The app stays usable if notification permission is unavailable.
     }
   }
 
   Future<void> syncCheckInReminder() async {
     if (!await _api.hasToken()) return;
     try {
+      await initialize();
       final settingsResponse = await _api.get('/check-ins/settings');
       final settings = ApiClient.dataOf(settingsResponse);
       final enabled =
@@ -126,17 +149,23 @@ class NotificationService {
         await clearCheckInReminder();
         return;
       }
+      final timezoneName = (settings?['timezone'] ?? 'Asia/Jakarta').toString();
+      final checkInTime = (settings?['time'] ?? '08:00').toString();
       await scheduleDailyCheckInReminder(
-        (settings?['time'] ?? '08:00').toString(),
-        timezoneName: (settings?['timezone'] ?? 'Asia/Jakarta').toString(),
+        checkInTime,
+        timezoneName: timezoneName,
       );
       final pendingResponse = await _api.get('/check-ins/pending');
       final pending = ApiClient.dataOf(pendingResponse);
-      if (pending != null) {
+      if (pending != null && !await _answeredToday(timezoneName)) {
         await remindCheckIn(pending);
-      } else {
-        await clearCheckInReminder();
+        return;
       }
+      await clearCheckInReminder();
+      await scheduleDailyCheckInReminder(
+        checkInTime,
+        timezoneName: timezoneName,
+      );
     } catch (_) {
       // The next app open retries the check-in reminder.
     }
@@ -264,14 +293,22 @@ class NotificationService {
   }
 
   Future<void> remindCheckIn(Map<String, dynamic> pending) async {
+    await initialize();
     final id = int.tryParse('${pending['id'] ?? ''}');
     if (id == null) return;
+    if (await _answeredToday('Asia/Jakarta')) return;
     final android = _local
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-    final allowed = await android?.areNotificationsEnabled() ?? true;
+    var allowed = await android?.areNotificationsEnabled() ?? true;
+    if (!allowed) {
+      allowed = await android?.requestNotificationsPermission() ?? false;
+    }
     if (!allowed) return;
+    if (id != _checkInFallbackId) {
+      await _local.cancel(id: 91000 + (_checkInFallbackId % 1000));
+    }
     final noticeId = 91000 + (id % 1000);
     try {
       final active = await _local.getActiveNotifications();
@@ -293,8 +330,8 @@ class NotificationService {
           'Pantau kondisi',
           channelDescription: 'Pengingat check-in kondisi harian',
           icon: _smallIcon,
-          importance: Importance.high,
-          priority: Priority.high,
+          importance: Importance.max,
+          priority: Priority.max,
           category: AndroidNotificationCategory.reminder,
           playSound: true,
           enableVibration: true,
@@ -310,13 +347,54 @@ class NotificationService {
     await _storage.write(key: _checkInNoticeKey, value: '$id');
   }
 
+  Future<void> markCheckInAnswered() async {
+    final location = tz.getLocation('Asia/Jakarta');
+    final today = tz.TZDateTime.now(location);
+    final stamp =
+        '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    await _storage.write(key: _checkInDoneKey, value: stamp);
+    await clearCheckInReminder();
+  }
+
   Future<void> clearCheckInReminder() async {
+    await initialize();
+    final ids = <int>{
+      _checkInScheduleId,
+      91000 + (_checkInFallbackId % 1000),
+    };
     final stored = await _storage.read(key: _checkInNoticeKey);
     final id = int.tryParse(stored ?? '');
-    if (id != null) {
-      await _local.cancel(id: 91000 + (id % 1000));
+    if (id != null) ids.add(91000 + (id % 1000));
+    try {
+      final active = await _local.getActiveNotifications();
+      for (final item in active) {
+        final noticeId = item.id;
+        if (noticeId == null) continue;
+        final payload = item.payload ?? '';
+        final channel = item.channelId ?? '';
+        if (payload.contains('check_in') ||
+            channel == checkInChannelId ||
+            channel == checkInChannelLegacyId) {
+          ids.add(noticeId);
+        }
+      }
+    } catch (_) {
+      // Known check-in ids are still cancelled below.
+    }
+    for (final noticeId in ids) {
+      await _local.cancel(id: noticeId);
     }
     await _storage.delete(key: _checkInNoticeKey);
+  }
+
+  Future<bool> _answeredToday(String timezoneName) async {
+    final location = tz.getLocation(
+      timezoneName.isEmpty ? 'Asia/Jakarta' : timezoneName,
+    );
+    final today = tz.TZDateTime.now(location);
+    final stamp =
+        '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    return await _storage.read(key: _checkInDoneKey) == stamp;
   }
 
   Future<void> startEarthquakeAlarm() async {
@@ -450,10 +528,21 @@ Future<void> _ensureChannels(FlutterLocalNotificationsPlugin local) async {
   );
   await android.createNotificationChannel(
     AndroidNotificationChannel(
-      checkInChannelId,
+      checkInChannelLegacyId,
       'Pantau kondisi',
       description: 'Pengingat check-in kondisi harian',
       importance: Importance.high,
+      playSound: true,
+      enableVibration: true,
+      vibrationPattern: Int64List.fromList([0, 400, 200, 400]),
+    ),
+  );
+  await android.createNotificationChannel(
+    AndroidNotificationChannel(
+      checkInChannelId,
+      'Pantau kondisi',
+      description: 'Pengingat check-in kondisi harian',
+      importance: Importance.max,
       playSound: true,
       enableVibration: true,
       vibrationPattern: Int64List.fromList([0, 400, 200, 400]),

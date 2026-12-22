@@ -203,8 +203,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               const SizedBox(height: 10),
               const ApiDataCard(
                 data: {
-                  'roster':
-                      'Import dan akses roster memerlukan peran owner/admin.',
+                  'daftar NIK':
+                      'Hanya pemilik atau pengelola yang bisa mengunggah daftar NIK warga.',
                   'activity board':
                       'Papan aktivitas hanya tersedia untuk komunitas family.',
                 },

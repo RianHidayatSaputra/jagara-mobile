@@ -55,7 +55,7 @@ class _CommunityRosterScreenState extends State<CommunityRosterScreen> {
         fileName: file.name,
         bytes: bytes,
       );
-      if (mounted) showNotice(context, 'Roster berhasil diunggah.');
+      if (mounted) showNotice(context, 'Daftar NIK berhasil diunggah.');
       await _load();
     } on ApiException catch (e) {
       if (mounted) showNotice(context, e.message);
@@ -67,7 +67,7 @@ class _CommunityRosterScreenState extends State<CommunityRosterScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Roster NIK'),
+      title: const Text('Daftar NIK warga'),
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
     ),
     body: BottomSafeBody(
@@ -83,7 +83,7 @@ class _CommunityRosterScreenState extends State<CommunityRosterScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Data roster berisi NIK; akses dibatasi untuk pengelola komunitas.',
+            'Daftar ini berisi NIK warga yang boleh bergabung. Hanya pengelola yang bisa melihatnya.',
             style: TextStyle(color: Colors.black54, fontSize: 12),
           ),
           if (loading)
@@ -96,7 +96,10 @@ class _CommunityRosterScreenState extends State<CommunityRosterScreen> {
           else if (error != null)
             TextButton(onPressed: _load, child: Text(error!))
           else
-            ApiListView(items: roster, emptyText: 'Roster belum berisi data.'),
+            ApiListView(
+              items: roster,
+              emptyText: 'Belum ada NIK warga.',
+            ),
         ],
       ),
     ),

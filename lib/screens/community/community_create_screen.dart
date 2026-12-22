@@ -74,9 +74,9 @@ class _CommunityCreateScreenState extends State<CommunityCreateScreen> {
             minLines: 2,
             maxLines: 5,
             decoration: const InputDecoration(
-              labelText: 'Roster awal (opsional)',
+              labelText: 'Daftar NIK warga (opsional)',
               hintText: 'NIK,Nama — satu warga per baris',
-              helperText: 'NIK harus 16 digit.',
+              helperText: 'Isi NIK warga yang boleh langsung bergabung. NIK harus 16 digit.',
               filled: true,
               fillColor: Colors.white,
             ),

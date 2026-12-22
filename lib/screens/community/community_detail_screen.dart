@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/notice.dart';
 import '../../widgets/bottom_safe_body.dart';
 import 'community_board_screen.dart';
 import 'community_roster_screen.dart';
@@ -163,7 +165,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>
                         ),
                         _button(
                           context,
-                          'Roster NIK',
+                          'Daftar NIK warga',
                           Icons.list_alt_rounded,
                           () => _open(
                             context,
@@ -302,6 +304,12 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>
     );
   }
 
+  Future<void> _copyInviteCode(String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    showNotice(context, 'Kode undangan disalin.');
+  }
+
   Widget _inviteCode(String code) => Container(
     margin: const EdgeInsets.only(top: 10),
     padding: const EdgeInsets.all(14),
@@ -347,6 +355,11 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>
               ),
             ],
           ),
+        ),
+        IconButton(
+          tooltip: 'Salin kode undangan',
+          onPressed: () => _copyInviteCode(code),
+          icon: const Icon(Icons.copy_rounded, color: AppColors.forest),
         ),
       ],
     ),

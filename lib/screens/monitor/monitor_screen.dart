@@ -58,10 +58,7 @@ class _MonitorScreenState extends State<MonitorScreen>
         enabled = loadedSettings?['enabled'] == true;
         pending = ApiClient.dataOf(result[1]);
       });
-      final checkIn = pending;
-      if (checkIn != null) {
-        unawaited(NotificationService.instance.remindCheckIn(checkIn));
-      }
+      unawaited(NotificationService.instance.syncCheckInReminder());
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } finally {
@@ -115,7 +112,8 @@ class _MonitorScreenState extends State<MonitorScreen>
       await _api.post('/check-ins/$id/respond', body, authenticated: true);
       if (!mounted) return;
       setState(() => pending = null);
-      unawaited(NotificationService.instance.syncCheckInReminder());
+      await NotificationService.instance.markCheckInAnswered();
+      if (!mounted) return;
       showNotice(
         context,
         answer == 'YA'

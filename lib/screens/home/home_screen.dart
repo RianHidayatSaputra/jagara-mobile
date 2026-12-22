@@ -127,10 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // The confirmation button stays available if the status cannot be loaded.
       }
     }
-    final checkIn = pending;
-    if (checkIn != null) {
-      unawaited(NotificationService.instance.remindCheckIn(checkIn));
-    }
+    unawaited(NotificationService.instance.syncCheckInReminder());
     final lat = double.tryParse('${location?['latitude']}');
     final lon = double.tryParse('${location?['longitude']}');
     if (lat != null && lon != null) {

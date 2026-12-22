@@ -132,7 +132,7 @@ class _CommunityJoinScreenState extends State<CommunityJoinScreen> {
                         const SizedBox(height: 4),
                         Text(
                           (_preview['nik_listed'] == true)
-                              ? 'NIK tercatat di roster komunitas.'
+                              ? 'NIK Anda sudah terdaftar di komunitas ini.'
                               : 'NIK belum tercatat; pengajuan perlu persetujuan pengelola.',
                           style: const TextStyle(
                             color: AppColors.muted,
